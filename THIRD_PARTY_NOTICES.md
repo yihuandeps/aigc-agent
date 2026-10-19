@@ -111,3 +111,11 @@ SOFTWARE.
 ### CC BY 4.0
 
 策划内容的许可全文：https://creativecommons.org/licenses/by/4.0/legalcode
+
+## 用户提供的小云雀 selected 技能资料
+
+2026-10-17 按用户要求将本地 `skills/selected` 选集的 80 个技能目录及 INDEX（共 575 个文件）原样保存在 `skills/short-commerce-library/references/source/`。原 INDEX、作者信息、元数据与自带 LICENSE 均保留；目录外部来源及作者身份未经本项目另行核验。
+
+内部作者、来源及原文件路径、大小和 SHA-256 记录见 `skills/short-commerce-library/source-manifest.json`。原文、脚本与资产沿用各自已有声明；本项目的许可不额外授予这些来源资料的权利。缺少许可声明的资料不在此推断为开放许可。
+
+本次新增主技能和适配指南接入当前 Agent 的既有工具；源脚本、专用平台接口与调度服务没有自动执行或注册。
