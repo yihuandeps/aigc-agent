@@ -49,6 +49,10 @@ _EXTRA_REVIEW = (
 )
 
 
+class _BudgetExceeded(Exception):
+    """调用前预算拒绝，与模型请求失败分开处理。"""
+
+
 class StopReason(StrEnum):
     NO_TOOL_CALLS = "no_tool_calls"  # 正常完成
     AWAITING_REVIEW = "awaiting_review"  # 模型主动请求人审，等 resume
@@ -219,6 +223,10 @@ class LoopRuntime:
         """
         for attempt in (1, 2):
             messages = await self._assemble(turn, catalog, recalled)
+            # 装配和内部重试之间可能有其他任务花钱，每次真正请求前都重查。
+            blocked = await self._check_budget(turn, before_model=True)
+            if blocked:
+                raise _BudgetExceeded(blocked)
             try:
                 resp = await self.gateway.chat(self.role, messages, tools=tools)
             except Exception as e:  # noqa: BLE001
@@ -283,10 +291,18 @@ class LoopRuntime:
                 if callable(set_tools):
                     set_tools(tools)
 
-            resp, err = await self._call_model(turn, tools, catalog, recalled)
+            try:
+                resp, err = await self._call_model(turn, tools, catalog, recalled)
+            except _BudgetExceeded as e:
+                return self._budget_text(str(e)), StopReason.BUDGET_EXCEEDED, cost, i - 1
             if resp is None:
                 return err, StopReason.ERROR, cost, i
             cost += resp.usage.cost or 0.0
+            charged = resp.usage.cost
+            if charged is None:
+                charged = resp.usage.est_cost
+                turn.text_cost_estimated |= charged is not None
+            turn.text_cost += max(0.0, charged or 0.0)
             finish = (resp.finish_reason or "").strip().lower()
 
             # ---- 停机判定 0：被内容安全过滤拦下 ----
@@ -321,6 +337,10 @@ class LoopRuntime:
                 text = resp.text
                 if finish in _TRUNCATED:
                     text = (text or "") + "\n\n（回复到这里被截断了：超过模型单次输出上限）"
+                # 完成的回答保留，但超限不能报告正常完成，也不为已完成的调用追问加额。
+                blocked = await self._check_budget(turn, ask=False)
+                if blocked:
+                    return self._budget_text(blocked, text), StopReason.BUDGET_EXCEEDED, cost, i
                 return text, StopReason.NO_TOOL_CALLS, cost, i
 
             # ---- 执行工具（权限串行、执行并发）----
@@ -381,30 +401,9 @@ class LoopRuntime:
             # 两道口径：本轮文本花费（max_cost）与整个任务的累计（Cost Guard，
             # 含生图/生视频/TTS）。金额口径有询问器就问一次人追加多少，
             # 人点头就抬上限继续；否则**挂起交给人**，不静默降级。
-            over, money = self._over_budget(cost)
-            if over:
-                if money and self.budget_asker is not None and self.guard is not None:
-                    extra = await self.budget_asker(over)
-                    if extra and extra > 0:
-                        total = self.guard.allow_more_money(float(extra))
-                        await self.bus.emit(
-                            EventType.WARNING,
-                            message=(
-                                f"金额护栏：人已放行，临时追加 ¥{extra:.0f}"
-                                f"（累计追加 ¥{total:.0f}）"
-                            ),
-                        )
-                        continue
-                await self.bus.emit(
-                    EventType.LOOP_STOP_REASON,
-                    reason="budget_exceeded",
-                    cost=cost,
-                    detail=over,
-                )
-                text = resp.text or f"预算护栏触发（{over}），暂停并交回给你决定是否继续。"
-                if self.budget_hint:
-                    text += "\n" + self.budget_hint
-                return text, StopReason.BUDGET_EXCEEDED, cost, i
+            blocked = await self._check_budget(turn)
+            if blocked:
+                return self._budget_text(blocked, resp.text), StopReason.BUDGET_EXCEEDED, cost, i
 
         await self.bus.emit(
             EventType.LOOP_STOP_REASON,
@@ -493,15 +492,53 @@ class LoopRuntime:
         if self.memory.on_evict is not None:
             self.memory.on_evict(evicted)
 
-    def _over_budget(self, turn_cost: float) -> tuple[str, bool]:
+    def _over_budget(
+        self, turn_cost: float, *, estimated: bool = False, before_model: bool = False
+    ) -> tuple[str, bool]:
         """超了返回 (原因, 是否金额口径)，没超返回 ("", False)。"""
         if self.max_cost is not None and turn_cost >= self.max_cost:
-            return f"本轮已花 ¥{turn_cost:.4f}，达到单轮上限 ¥{self.max_cost:.2f}", False
+            note = "（含估算）" if estimated else ""
+            return f"本轮已花 ¥{turn_cost:.4f}{note}，达到单轮上限 ¥{self.max_cost:.2f}", False
         if self.guard is not None:
-            verdict = self.guard.check()
+            verdict = self.guard.check("text") if before_model else self.guard.check()
             if not verdict:
                 return verdict.reason, verdict.money
         return "", False
+
+    async def _check_budget(
+        self, turn: Turn, *, before_model: bool = False, ask: bool = True
+    ) -> str:
+        """返回仍需停机的原因；追加金额后重新判定，不足以覆盖时照样停。"""
+        over, money = self._over_budget(
+            turn.text_cost, estimated=turn.text_cost_estimated, before_model=before_model
+        )
+        if over and money and ask and self.budget_asker is not None and self.guard is not None:
+            extra = await self.budget_asker(over)
+            if extra and extra > 0:
+                total = self.guard.allow_more_money(float(extra))
+                await self.bus.emit(
+                    EventType.WARNING,
+                    message=(
+                        f"金额护栏：人已放行，临时追加 ¥{extra:.0f}"
+                        f"（累计追加 ¥{total:.0f}）"
+                    ),
+                )
+                over, _ = self._over_budget(
+                    turn.text_cost, estimated=turn.text_cost_estimated, before_model=before_model
+                )
+        if over:
+            await self.bus.emit(
+                EventType.LOOP_STOP_REASON,
+                reason="budget_exceeded", cost=turn.text_cost, detail=over,
+            )
+        return over
+
+    def _budget_text(self, reason: str, text: str = "") -> str:
+        notice = f"预算护栏触发（{reason}），暂停并交回给你决定是否继续。"
+        body = f"{text}\n\n{notice}" if text else notice
+        if self.budget_hint:
+            body += "\n" + self.budget_hint
+        return body
 
     def _is_major_review(self, payload: dict[str, Any]) -> bool:
         """这次人审是不是大节点：/auto 下大节点仍挂起问人一次，小节点自动采纳。

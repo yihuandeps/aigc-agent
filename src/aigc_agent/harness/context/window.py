@@ -31,6 +31,9 @@ class Turn(BaseModel):
     # 作为历史轮时实际发出去的大小（折叠后、校准后）。驱逐按它算 —— 大轮在历史里是折叠的，
     # 按原文算会把 12 万的兜底提前触发（2026-09-23 审查）
     view_tokens: int = 0
+    # 单轮文本预算累计：人审恢复、续跑和会话恢复都沿用；没有真价时计入估价。
+    text_cost: float = Field(default=0.0, ge=0)
+    text_cost_estimated: bool = False
 
     @property
     def weight(self) -> int:

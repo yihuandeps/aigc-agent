@@ -193,6 +193,8 @@ class SessionSnapshot:
                         index=int(t["index"]),
                         messages=list(t["messages"]),
                         tokens=int(t.get("tokens") or 0),
+                        text_cost=float(t.get("text_cost") or 0.0),
+                        text_cost_estimated=bool(t.get("text_cost_estimated", False)),
                     )
                 )
             except (KeyError, TypeError, ValueError):
@@ -249,7 +251,10 @@ class SessionSnapshot:
             "pending_review": self.pending_review,
             "active_skills": self.active_skills,
             "turns": [
-                {"index": t.index, "tokens": t.tokens, "messages": t.messages}
+                {
+                    "index": t.index, "tokens": t.tokens, "messages": t.messages,
+                    "text_cost": t.text_cost, "text_cost_estimated": t.text_cost_estimated,
+                }
                 for t in memory.turns
             ],
         }
