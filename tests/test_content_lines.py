@@ -29,8 +29,8 @@ SKILLS = Path(__file__).resolve().parents[1] / "skills"
 # ---------------------------------------------------------------- 纯逻辑
 
 
-def test_四条产线_各自映射到skill筛选用的内容形态():
-    assert [ln.key for ln in LINES] == ["drama", "douyin", "ad", "design"]
+def test_五条产线_各自映射到skill筛选用的内容形态():
+    assert [ln.key for ln in LINES] == ["drama", "douyin", "ad", "design", "ecommerce"]
     assert get_line("design").content_type == "图像"
     # 三条视频产线各有各的形态（都属于「短视频」），skill 预筛才分得开（2026-09-23 审查）
     assert [get_line(k).content_type for k in ("drama", "douyin", "ad")] == ["短剧", "抖音", "广告"]
@@ -53,9 +53,9 @@ def test_不限定的几种说法():
     assert not is_off("短剧")
 
 
-def test_菜单四行_指引说清工具和方法论():
+def test_菜单五条_指引说清工具和方法论():
     m = menu()
-    assert m.count("\n") == 7 and "1  短剧" in m and "4  设计" in m
+    assert m.count("\n") == 9 and "1  短剧" in m and "4  设计" in m and "5  电商" in m
     blk = line_block(get_line("design"))
     assert blk.startswith("## 当前产线：设计") and "不要再问" in blk
     assert "gen_image" in blk and "make_poster" in blk and "不带任何文字" in blk
@@ -169,6 +169,21 @@ def test_选定产线_三件事一起生效():
     text, pos = a.memory.pins[LINE_PIN]
     assert pos == "pre_input" and "当前产线：设计" in text
     assert saved == ["design"], "写回会话快照"
+
+
+def test_电商切换同步筛选工具方法论并保存快照(tmp_path):
+    a = _fake_agent()
+    focus = []
+    a.registry = SimpleNamespace(set_focus=focus.append)
+    a.session_store = SessionSnapshot(tmp_path, "商品页")
+    Agent.set_content_line(a, "ecommerce")
+    assert a.allocator.content_type == "电商"
+    assert "当前产线：电商" in a.memory.pins[LINE_PIN][0]
+    assert {"skill", "content", "files", "media", "poster", "vision", "hosting"} <= focus[-1]
+    assert not {"drama", "episodes", "hotspot"} & focus[-1]
+    assert SessionSnapshot(tmp_path, "商品页").content_line == "ecommerce"
+    Agent.set_content_line(a, "design")
+    assert "materials" not in focus[-1]
 
 
 def test_清除产线_回到不限定():

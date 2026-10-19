@@ -989,7 +989,7 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
             Panel(lines_menu(), title="这次做哪类内容？（回车 = 不限定，之后 /type 可改）",
                   border_style="cyan")
         )
-        pick = (await hub.ask("[bold cyan]选一个（1/2/3/4）：[/] ")).strip()
+        pick = (await hub.ask("[bold cyan]选一个（1/2/3/4/5）：[/] ")).strip()
         chosen = parse_line(pick)
         if chosen is not None:
             agent.set_content_line(chosen.key)
@@ -1008,7 +1008,8 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
             f"窗口 {agent.memory.policy.window_turns} 轮"
             f"（涨到 {agent.memory.policy.evict_at} 轮批量驱逐）\n"
             f"skill {len(agent.skills.available)} 篇（改 skills/*.md 存盘即生效）\n"
-            f"产线 [bold]{_line_label(agent)}[/]（短剧 / 抖音短视频 / 广告 / 设计，/type 可改）\n"
+            f"产线 [bold]{_line_label(agent)}[/]"
+            "（短剧 / 抖音短视频 / 广告 / 设计 / 电商，/type 可改）\n"
             f"画幅 [bold]{aspect_label(agent.aspect_ratio)}[/]"
             "（/ratio 可改：16:9 横屏 / 9:16 竖屏 / 1:1 方形）\n"
             f"产物目录 [bold]{agent.output_prefs.root}[/]"
@@ -1415,7 +1416,9 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
                         continue
                     chosen = parse_line(arg)
                     if chosen is None:
-                        console.print("[yellow]没认出来。可选：短剧 / 抖音短视频 / 广告 / 设计[/]")
+                        console.print(
+                            "[yellow]没认出来。可选：短剧 / 抖音短视频 / 广告 / 设计 / 电商[/]"
+                        )
                         continue
                     agent.set_content_line(chosen.key)
                     console.print(

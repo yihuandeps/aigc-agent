@@ -22,6 +22,7 @@ TEMPLATES: dict[str, str] = {
     "clean": "底图 + 下方白色信息条，深色标题；封面常用",
     "bold": "底图压暗、大字居中；强标题封面",
     "card": "底图虚化做背景、中间白卡片承载标题与要点；内页常用",
+    "ecommerce": "电商首屏：商品全貌、独立标题区与最多三项特点；商品图不裁切",
 }
 
 SIZES: dict[str, tuple[int, int]] = {
@@ -149,6 +150,8 @@ class PosterSpec:
     background: bytes | None = None
     aigc_label: str = "AI 生成"  # 角标；空则不打。平台都要求显式标识
     max_title_lines: int = 3
+    product_name: str = ""
+    features: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -178,8 +181,17 @@ def render(spec: PosterSpec) -> PosterResult:
             "没找到中文字体，用了 Pillow 自带字体（中文会是方块）；设 AIGC_POSTER_FONT 指定一个"
         )
 
-    img = _base(spec, size)
-    if spec.template == "clean":
+    if spec.template == "ecommerce":
+        if spec.aspect_ratio not in ("1:1", "3:4", "9:16"):
+            raise ValueError("电商模板支持 1:1、3:4、9:16")
+        if len(spec.features) > 3:
+            raise ValueError("电商首屏最多三个特点")
+        img, lines = _draw_ecommerce(spec, size, font_path)
+    else:
+        img = _base(spec, size)
+    if spec.template == "ecommerce":
+        pass
+    elif spec.template == "clean":
         lines = _draw_clean(img, spec, font_path)
     elif spec.template == "bold":
         lines = _draw_bold(img, spec, font_path)
@@ -201,6 +213,82 @@ def render(spec: PosterSpec) -> PosterResult:
 
 
 # ---------------------------------------------------------------- 各模板
+
+
+def _draw_ecommerce(
+    spec: PosterSpec, size: tuple[int, int], font_path: Path | None,
+) -> tuple[Image.Image, int]:
+    """用独立版面承载文字，contain 保留整件商品及绳结、配件。"""
+    w, h = size
+    source = None
+    paper = (250, 247, 240)
+    if spec.background:
+        try:
+            source = Image.open(io.BytesIO(spec.background)).convert("RGB")
+            source.load()
+        except Exception as exc:
+            raise ValueError("底图不是可读取的图片") from exc
+        # 沿用棚拍底色，让商品与信息区自然衔接。
+        paper = source.getpixel((0, 0))
+    img = Image.new("RGBA", size, (*paper, 255))
+    draw = ImageDraw.Draw(img)
+    m = int(w * 0.075)
+    ink = (59, 42, 29)
+    dim = (116, 99, 80)
+    accent = spec.accent
+    top = int(h * 0.075)
+    small = load_font(font_path, max(20, w // 38))
+    label = spec.product_name or spec.brand
+    if label:
+        label_font, label_lines, _ = _fit(draw, label, font_path, w * .65, w // 36, 16, 1)
+        if len(label_lines) > 1:
+            raise ValueError("商品名称过长，请缩短至一行内")
+        draw.text((m, top), label_lines[0], font=label_font, fill=dim)
+    y = top + int(h * .035)
+    font, lines, fs = _fit(draw, spec.title, font_path, w - 2 * m, w // 13, w // 28, 2)
+    if len(lines) > 2:
+        raise ValueError("电商标题过长，请缩短至两行内")
+    for line in lines:
+        draw.text((m, y), line, font=font, fill=ink)
+        y += int(fs * 1.22)
+    if spec.subtitle.strip():
+        sf, sublines, ss = _fit(draw, spec.subtitle, font_path, w - 2 * m, w // 35, 16, 1)
+        if len(sublines) > 1:
+            raise ValueError("电商副标题过长，请缩短至一行内")
+        y += int(fs * .18)
+        draw.text((m, y), sublines[0], font=sf, fill=dim)
+        y += int(ss * 1.5)
+    hero_top = max(y + int(h * .012), int(h * .26))
+    hero_bottom = int(h * .84)
+    box_w, box_h = w - int(w * .06), hero_bottom - hero_top
+    if box_h < h * .25:
+        raise ValueError("标题区占用过多，请缩短文案以保留商品展示空间")
+    if source is not None:
+        scale = min(box_w / source.width, box_h / source.height)
+        product = source.resize(
+            (max(1, round(source.width * scale)), max(1, round(source.height * scale))),
+            Image.Resampling.LANCZOS,
+        )
+        img.paste(product, ((w - product.width) // 2, hero_top + (box_h - product.height) // 2))
+    footer = int(h * .865)
+    draw.line((m, footer, w - m, footer), fill=accent, width=1)
+    if spec.features:
+        cell_w = (w - 2 * m) / len(spec.features)
+        for i, feature in enumerate(spec.features):
+            ff, flines, fsize = _fit(draw, feature, font_path, cell_w * .83, w // 31, 16, 2)
+            if len(flines) > 2:
+                raise ValueError("特点文案过长，请精简为短语")
+            cx = m + (i + .5) * cell_w
+            draw.text((cx, footer + h * .018), f"0{i + 1}", font=small, fill=accent, anchor="mt")
+            for j, line in enumerate(flines):
+                draw.text((cx, footer + h * .049 + j * fsize * 1.2), line,
+                          font=ff, fill=ink, anchor="mt")
+            if i:
+                x = round(m + i * cell_w)
+                draw.line((x, footer + h * .025, x, footer + h * .085), fill=accent, width=1)
+    if spec.brand and spec.product_name:
+        draw.text((m, h - int(h * .025)), spec.brand, font=small, fill=dim, anchor="ls")
+    return img, len(lines)
 
 
 def _base(spec: PosterSpec, size: tuple[int, int]) -> Image.Image:

@@ -55,7 +55,8 @@ class PosterFunctions:
                         "title": {"type": "string", "description": "标题，封面 ≤14 字为宜"},
                         "subtitle": {
                             "type": "string",
-                            "description": "副标题或要点，多条用换行分隔（card 模板当正文）",
+                            "description": "副标题或要点，多条用换行分隔（card 模板当正文）；"
+                            "ecommerce 模板限一行，特点使用 features 参数",
                         },
                         "template": {"type": "string", "enum": list(P.TEMPLATES)},
                         "aspect_ratio": {"type": "string", "enum": list(P.SIZES)},
@@ -64,6 +65,11 @@ class PosterFunctions:
                             "description": "底图资产 id（image 类型）；留空用渐变底",
                         },
                         "brand": {"type": "string", "description": "账号名 / 水印，如 @野趣研究所"},
+                        "product_name": {"type": "string", "description": "电商模板的商品名称"},
+                        "features": {
+                            "type": "array", "items": {"type": "string"}, "maxItems": 3,
+                            "description": "电商模板底部的最多三个特点，须有商品事实依据",
+                        },
                         "accent": {"type": "string", "description": "强调色 #rrggbb，默认橙红"},
                         "aigc_label": {
                             "type": "string",
@@ -114,6 +120,8 @@ class PosterFunctions:
         aigc_label: str = "AI 生成",
         summary: str = "",
         parent_id: str = "",
+        product_name: str = "",
+        features: list[str] | None = None,
     ) -> ToolResult:
         parents: list[str] = []
         background: bytes | None = None
@@ -132,6 +140,8 @@ class PosterFunctions:
             accent=P.parse_color(accent or "", P.DEFAULT_ACCENT),
             background=background,
             aigc_label=aigc_label if aigc_label is not None else "AI 生成",
+            product_name=product_name,
+            features=list(features or []),
         )
         r = P.render(spec)
         asset = self.assets.create_blob(
@@ -148,6 +158,8 @@ class PosterFunctions:
                 "title": spec.title,
                 "subtitle": spec.subtitle,
                 "brand": spec.brand,
+                "product_name": spec.product_name,
+                "features": spec.features,
                 "font": r.font,
                 "title_lines": r.title_lines,
                 "background": background_asset_id,

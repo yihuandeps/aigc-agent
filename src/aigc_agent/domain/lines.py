@@ -21,7 +21,7 @@ LINE_PIN = "content_line"
 
 @dataclass(frozen=True)
 class ContentLine:
-    key: str  # drama / douyin / ad / design
+    key: str  # drama / douyin / ad / design / ecommerce
     label: str  # 面板与菜单里的名字
     # skill frontmatter applies_to 的词汇：短剧 / 抖音 / 广告（都属于「短视频」）/ 图文 / 文案 /
     # 图像。2026-09-23 审查：之前三条视频产线都是「短视频」，预筛只分得出设计线 ——
@@ -46,6 +46,8 @@ _DOUYIN_GUIDE = (
     "（douyin_hot_rpa 只有全站热榜，带 keyword 只做筛选）→ short_video_brief 归纳成简报 "
     "→ request_materials 问实拍素材（或 stock_media_search 联网找）→ short_video_produce 出片。\n"
     "方法论：douyin-short；写镜头提示词拉 seedance-prompting 的 02-真实感与UGC。\n"
+    "商品种草、探店/Vlog、钩子、分镜或素材复盘按需加载 short-commerce-library；"
+    "已有商品资料或脚本时按其来源制作简报，不强制找热点。\n"
     "风格是用户确认的，不替他选。"
 )
 
@@ -58,7 +60,8 @@ _AD_GUIDE = (
     "上屏文字（slogan / 卖点 / 片尾字卡）不让生成模型画：图片用 make_poster 叠，"
     "视频成片用 overlay_text 叠（end_card 叠在英雄帧上），改字免费。\n"
     "方法论：seedance-prompting 的 03-商业与产品（含 UGC 口播测评带货）；"
-    "配方在 config/recipes。投放级成片出来必须给用户审。"
+    "配方在 config/recipes。创意、品类视觉和多版本素材按需加载 short-commerce-library。"
+    "投放级成片出来必须给用户审。"
 )
 
 _DESIGN_GUIDE = (
@@ -68,6 +71,21 @@ _DESIGN_GUIDE = (
     "不要让生图模型画中文，它画不对，改一个字就得重生成；字都本地叠。\n"
     "多张要风格一致：固定一段风格词 + 同一张参考图（image 参数）+ 同一个生图模型。\n"
     "方法论：poster-prompt-handbook。"
+)
+
+_ECOMMERCE_GUIDE = (
+    "先 load_skill 加载 ecommerce-pdp-production，"
+    "再按需 load_skill_reference 取流程、品类和技法卡。\n"
+    "流程：商品与素材盘点 → 卖点证据与逐屏规划 → 品牌视觉 → 质量门禁 → 七段式逐屏方案。"
+    "按用户选择走模板复用、自主创作或共同创作；已确认的事项不重复问。\n"
+    "方案用 save_draft 保存，返工填 parent_id；商品图先 fs_import / host_file，"
+    "gen_image 带商品参考图生成无字底图，make_poster 本地叠文案，view_image 检查后 fs_export。\n"
+    "平台尺寸、白底、标注和资质要求按目标平台核验；原资料默认值只作方案起点。"
+    "不得编造参数、测评、认证或用户评价；缺证据标待补。"
+    "make_poster 是固定尺寸模板，未完成尺寸与文件大小核验不能称为可直接上架。\n"
+    "只要主图、卖点文案或局部返工时直接处理该模块；"
+    "种草钩子、服装美妆、品牌套图、素材裂变与增长复盘按需加载 short-commerce-library。"
+    "商品视频走其视频指南，不套详情页七段式；短视频带货按需展开工具。"
 )
 
 LINES: tuple[ContentLine, ...] = (
@@ -99,6 +117,13 @@ LINES: tuple[ContentLine, ...] = (
         note="海报 / 封面 / 图文卡片：生图出不带字的底图，本地叠标题与要点，改字免费",
         guide=_DESIGN_GUIDE,
     ),
+    ContentLine(
+        key="ecommerce",
+        label="电商",
+        content_type="电商",
+        note="商品详情页 / 主图 / 卖点文案：品类路由 → 逐屏方案 → 商品视觉 → 质量与合规检查",
+        guide=_ECOMMERCE_GUIDE,
+    ),
 )
 
 _BY_KEY = {ln.key: ln for ln in LINES}
@@ -118,6 +143,7 @@ _LINE_PROVIDERS: dict[str, tuple[str, ...]] = {
     "ad": ("short_video", "materials", "media", "hosting", "edit", "audio", "poster",
            "distribution"),
     "design": ("media", "poster", "hosting", "distribution"),
+    "ecommerce": ("materials", "media", "poster", "hosting", "distribution"),
 }
 
 
@@ -129,6 +155,7 @@ _ALIASES = {
     "2": "douyin",
     "3": "ad",
     "4": "design",
+    "5": "ecommerce",
     "短剧": "drama",
     "drama": "drama",
     "剧": "drama",
@@ -147,6 +174,15 @@ _ALIASES = {
     "海报": "design",
     "封面": "design",
     "图文": "design",
+    "电商": "ecommerce",
+    "ecommerce": "ecommerce",
+    "e-commerce": "ecommerce",
+    "pdp": "ecommerce",
+    "详情页": "ecommerce",
+    "主图": "ecommerce",
+    "商品图": "ecommerce",
+    "卖点文案": "ecommerce",
+    "sku": "ecommerce",
 }
 _OFF = {"", "0", "off", "none", "无", "不限", "不限定", "清除", "自动", "auto"}
 
@@ -160,6 +196,10 @@ def parse_line(text: str) -> ContentLine | None:
     t = (text or "").strip().strip("。.").lower()
     if t in _ALIASES:
         return _BY_KEY[_ALIASES[t]]
+    # 具体商品页面用途优先于平台/媒介词，如「抖音商品详情页」「电商图文」。
+    if any(alias in t for alias, key in _ALIASES.items()
+           if key == "ecommerce" and len(alias) >= 2):
+        return _BY_KEY["ecommerce"]
     for alias, key in _ALIASES.items():
         if len(alias) >= 2 and alias in t:
             return _BY_KEY[key]

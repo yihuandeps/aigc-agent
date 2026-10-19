@@ -39,7 +39,8 @@ def test_三个模板都能出图(template: str):
     r = P.render(
         P.PosterSpec(
             title="五个妈妈一个娃",
-            subtitle="第1集 · 天上掉下个蛛妹妹\n每集 4 分钟\n开场 15 秒高潮点",
+            subtitle=("商品特点一目了然" if template == "ecommerce" else
+                      "第1集 · 天上掉下个蛛妹妹\n每集 4 分钟\n开场 15 秒高潮点"),
             template=template,
             brand="@西游记",
         )
@@ -91,6 +92,37 @@ def test_颜色解析与字体查找(monkeypatch, tmp_path: Path):
 
 
 # ---------------------------------------------------------------- function
+
+
+@pytest.mark.parametrize("ratio", ["1:1", "3:4", "9:16"])
+def test_ecommerce_preserves_all_product_edges(ratio: str):
+    source = Image.new("RGB", (500, 300), "white")
+    draw = ImageDraw.Draw(source)
+    corners = [(0, 0, 50, 50), (450, 0, 499, 50),
+               (0, 250, 50, 299), (450, 250, 499, 299)]
+    colors = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 0, 255)]
+    for box, color in zip(corners, colors, strict=True):
+        draw.rectangle(box, fill=color)
+    buf = io.BytesIO()
+    source.save(buf, "PNG")
+    result = P.render(P.PosterSpec(
+        template="ecommerce", title="商品全貌", product_name="测试商品",
+        features=["特点一", "特点二", "特点三"], aspect_ratio=ratio,
+        background=buf.getvalue(),
+    ))
+    image = Image.open(io.BytesIO(result.png))
+    counts = dict((color, count) for count, color in image.getcolors(image.width * image.height))
+    assert all(counts.get(color, 0) > 100 for color in colors), "商品四角不应被裁掉或遮挡"
+    assert image.size == P.SIZES[ratio]
+
+
+def test_ecommerce_rejects_unsupported_layout_and_excessive_features():
+    with pytest.raises(ValueError, match="最多三个"):
+        P.render(P.PosterSpec(template="ecommerce", title="测试", features=["x"] * 4))
+    with pytest.raises(ValueError, match="电商模板支持"):
+        P.render(P.PosterSpec(template="ecommerce", title="测试", aspect_ratio="16:9"))
+    with pytest.raises(ValueError, match="副标题过长"):
+        P.render(P.PosterSpec(template="ecommerce", title="测试", subtitle="长文案" * 100))
 
 
 async def test_make_poster落资产并挂血缘(tmp_path: Path):

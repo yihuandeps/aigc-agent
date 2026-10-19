@@ -2,10 +2,10 @@
 name: compliance-redlines
 description: 平台违禁词与法务红线、AIGC 标识与素材版权要求，任何内容打包发布前必须逐条检查
 scope: global
-applies_to: [短视频, 图文, 文案, 图像]
+applies_to: [短视频, 图文, 文案, 图像, 电商]
 stage: [审核]
 priority: 100
-version: 0.1.0
+version: 0.1.1
 owner: 法务/运营（待指定，先由技术占位）
 status: active
 ---

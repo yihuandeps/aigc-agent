@@ -35,7 +35,7 @@ COMMANDS: tuple[tuple[str, str], ...] = (
                   "/remember 全局 … 所有项目 · /remember mem_xxx 认领旧记忆"),
     ("/forget", "作废记忆：/forget 关键词 或 /forget mem_xxx（先列出来，你确认了才作废）"),
     ("/out", "改产物目录：/out E:\\西游记"),
-    ("/type", "选产线：短剧 / 抖音短视频 / 广告 / 设计；/type off 不限定"),
+    ("/type", "选产线：短剧 / 抖音短视频 / 广告 / 设计 / 电商；/type off 不限定"),
     ("/line", "同 /type"),
     ("/length", "这个项目一集几分钟：/length 8 · /length auto 跟剧本走 · /length reset 恢复默认"),
     ("/ratio", "视频画幅：/ratio 16:9 横屏 · /ratio 9:16 竖屏 · /ratio 1:1 方形 · "
