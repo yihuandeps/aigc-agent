@@ -23,6 +23,8 @@
   文本环节（便宜）隔一会儿自动再试一次；花钱的不自动重试，/auto retry 由人发起。
 - **旧规格的视频提示词不直接拿去渲**：规格戳（EpisodeFormat.stamp）对不上就按现行规格
   重出一遍（文本环节），每集只重出一次。
+- **成功产物也核对输入血缘**：改剧本后重拆分镜，旧提示词 / 旧参考图渲出的成片不再算完成。
+  已付费视频按集停下来等 `/auto go` 确认重渲；仅刷新参考图 URL 不失效、不重付。
 - **两个停点**（2026-09-26 用户定的）：参考图渲完停一次看脸（可以定音）、第 1 集单独渲、
   渲完停一次看片；/auto go 放行，之后各集自动并行渲。放行按项目记盘，重启不用再点。
   /auto stop 硬停：在跑的环节当场取消（已提交的渲染任务留在台账上，重渲时取回，不重付）。
@@ -113,8 +115,9 @@ class EpisodePipeline:
         # 渲一集最坏要生成几段、几秒（扣掉过了质检的段、算上质检重生成）：app 接
         # DramaFunctions.render_need；没接就按提示词段数估
         self.render_estimate: Callable[[str, int], tuple[int, float]] | None = None
-        # 两个停点（2026-09-26 用户定的：/auto 在哪里停）。CLI 打开；测试 / 无人值守默认关
-        # （没人能 /auto go）。放行记录按项目键存在 gates_path（app 注入；None = 只记在内存）
+        # 初次生产的两个停点（参考图 / 首集）：CLI 打开，测试 / 无人值守默认关。
+        # 已付费视频的输入变更仍须明确放行，独立于此开关，防止后台自动重付。
+        # 放行记录按项目键存在 gates_path（app 注入；None = 只记在内存）
         self.gates = False
         self.gates_path: Path | None = None
         self._passed_mem: dict[str, dict[str, str]] = {}
@@ -208,6 +211,8 @@ class EpisodePipeline:
         gate, key = self._held
         passed = self._passed()
         after = _GATE_AFTER.get(gate, "接着跑")
+        if gate.startswith("rerender:"):
+            after = f"开始重新渲第 {gate.split(':', 1)[1]} 集"
         if gate == "refs" and passed.get("first"):
             after = "接着渲各集"
         passed[gate] = key
@@ -381,8 +386,12 @@ class EpisodePipeline:
                 # 渲过一部分的集不重出：重出会换 shots_id，已付费的段全部不复用（复用按
                 # shots_id 键），39/40 段成功的集因为旧戳被整集重渲（2026-09-24 审查）
                 respec = bool(
-                    have and (have in stale or have in outdated)
-                    and ep not in view["rendered_any"] and ep not in self._respec_eps
+                    have and (
+                        have in outdated
+                        and (ep not in view["rendered_any"] or ep in view["completed_latest"])
+                        or have in stale and ep not in view["rendered_any"]
+                        and ep not in self._respec_eps
+                    )
                 )
                 if have and not respec:
                     continue
@@ -456,6 +465,18 @@ class EpisodePipeline:
                         "不自动重出（会换掉已付费的段），要重做就重跑这一集的 drama_shots"
                     )
                 continue
+            if ep in view["obsolete_renders"]:
+                # 旧视频不算新输入的完成态；更换提示词 / 脸可能让已付费段失去复用。
+                # 即使无人值守关闭了首集停点，也必须有人明确同意这一次重渲。
+                gate = f"rerender:{ep}"
+                if self._passed().get(gate) != inputs:
+                    self._hold(
+                        gate, inputs,
+                        f"⏸ 第 {ep} 集旧视频已过期（{view['obsolete_renders'][ep]}），"
+                        "保留旧产物；重渲可能重新付费。确认要按当前输入重渲，输入 /auto go；"
+                        "否则先调整输入，流水线不会自动重付",
+                    )
+                    break
             units, seconds = self._render_need(ep, shots_id)
             # units == 0：段段都能复用，只剩拼成片，不花钱
             if units and not await self._budget_ok("video", units, seconds, f"渲第 {ep} 集"):
@@ -589,6 +610,8 @@ class EpisodePipeline:
         shots: dict[int, tuple[int, str]] = {}
         rendered: dict[int, tuple[int, str]] = {}
         rendered_any: set[int] = set()  # 渲过（哪怕没渲完整）的集
+        render_attempts: dict[int, tuple[int, str]] = {}
+        render_assets: list[Any] = []
         stamps: dict[str, str] = {}  # 提示词资产 id → 规格戳
         made_from: dict[str, list[str]] = {}  # 提示词资产 id → [分镜, 资产库]（落库时的 parents）
         assets_lib = (0, "")
@@ -617,8 +640,27 @@ class EpisodePipeline:
                 # 只有完整的一集才算渲完（有失败段 / 被质检门拦下的段 → complete=False）。
                 # 之前有索引就算完，缺段的集也打「✅ 完成」（2026-09-23 审查）
                 rendered_any.add(int(ep))
-                if a.gen_params.get("complete", True):
-                    _keep_latest(rendered, int(ep), a)
+                render_assets.append(a)
+                _keep_latest(render_attempts, int(ep), a)
+        # 历史上完成过不代表最近一轮也完成了：v1 完成后 v2 只渲出 39/40 段，
+        # 仍要保护 v2 的提示词和复用键，不能因 v1 的 complete 自动重写文本。
+        completed_latest = {
+            n for n, (_, aid) in render_attempts.items()
+            if self.assets.get(aid).gen_params.get("complete", True)
+        }
+        # 成功的分镜也要跟当前剧本对账。老资产缺血缘时只在剧本晚于分镜时失效，
+        # 保留已有项目的存量产物；新产物以明确的父资产为准，不靠时间猜。
+        outdated_storyboards: set[int] = set()
+        for n, (_, bid) in storyboards.items():
+            source = scripts.get(n)
+            if source is None:
+                continue
+            board = self.assets.get(bid)
+            if (
+                board.parent_ids and source[1] not in board.parent_ids
+                or not board.parent_ids and source[0] > board.seq
+            ):
+                outdated_storyboards.add(n)
         latest_shots = {k: v[1] for k, v in shots.items()}
         # 按旧分镜 / 旧资产库出的提示词（2026-09-26：分镜全部重拆、资产库重做之后，旧提示词
         # 还是「每集最新的」，流水线照样拿去渲）。提示词 id → 旧的是哪样
@@ -626,12 +668,19 @@ class EpisodePipeline:
         for n, sid in latest_shots.items():
             ps = made_from.get(sid) or []
             why = []
-            if ps and n in storyboards and ps[0] != storyboards[n][1]:
+            if n in outdated_storyboards:
+                why.append("剧本")
+            elif n in storyboards and (
+                ps and ps[0] != storyboards[n][1]
+                or not ps and storyboards[n][0] > shots[n][0]
+            ):
                 why.append("分镜")
             # 同一条增量链上的资产库算同一套（定稿后只增量补新集，已有条目没动，2026-09-26）
             if (
                 len(ps) > 1 and assets_lib[1]
                 and not same_library(self.assets, ps[1], assets_lib[1])
+                or not ps and assets_lib[0] > shots[n][0]
+                and self.assets.get(assets_lib[1]).gen_params.get("mode") != "incremental"
             ):
                 why.append("资产库")
             if why:
@@ -648,14 +697,51 @@ class EpisodePipeline:
                 refs_sig = pack_identity(load_pack(self.assets.content(refs_id)))
             except KeyError:
                 refs_sig = ""
+        obsolete_renders: dict[int, str] = {}
+        for a in render_assets:
+            n = int(a.gen_params["episode"])
+            sid = latest_shots.get(n)
+            why = []
+            if sid in outdated:
+                why.append(outdated[sid])
+            if sid and (
+                a.parent_ids and a.parent_ids[0] != sid
+                or not a.parent_ids and shots[n][0] > a.seq
+            ):
+                why.append("视频提示词")
+            # 刷新 URL 会生成新包 id，图片资产签名一致仍可沿用旧视频。
+            previous_pack = a.parent_ids[1] if len(a.parent_ids) > 1 else next(
+                (p.id for p in packs if p.seq <= a.seq), ""
+            )
+            if refs_id:
+                if not previous_pack and self.assets.get(refs_id).seq > a.seq:
+                    # 老索引没记录包，历史包也不在了：无法证明新包只是刷新 URL，
+                    # 新参考图晚于旧视频时宁可停下来确认，也不能沿用未知的旧脸。
+                    why.append("参考图")
+                elif previous_pack and previous_pack != refs_id:
+                    try:
+                        previous_sig = pack_identity(load_pack(self.assets.content(previous_pack)))
+                    except KeyError:
+                        previous_sig = ""
+                    if not refs_sig or previous_sig != refs_sig:
+                        why.append("参考图")
+            if why:
+                obsolete_renders[n] = "和".join(dict.fromkeys(why)) + "已更新"
+            elif a.gen_params.get("complete", True):
+                _keep_latest(rendered, n, a)
+        obsolete_renders = {n: why for n, why in obsolete_renders.items() if n not in rendered}
         return {
             "scripts": {k: v[1] for k, v in scripts.items()},
-            "storyboards": {k: v[1] for k, v in storyboards.items()},
+            "storyboards": {
+                k: v[1] for k, v in storyboards.items() if k not in outdated_storyboards
+            },
             "assets_lib": assets_lib[1],
             "refs": refs_id,
             "shots": latest_shots,
             "rendered": {k: v[1] for k, v in rendered.items()},
             "rendered_any": rendered_any,
+            "completed_latest": completed_latest,
+            "obsolete_renders": obsolete_renders,
             "refs_sig": refs_sig,
             "outdated_shots": outdated,
             # 规格戳对不上的最新提示词：id → 它的旧戳（没有戳的是旧版产物，记空串）
@@ -749,6 +835,7 @@ class EpisodePipeline:
                 self._inflight.discard(key)
                 self._reserved.pop(key, None)
                 coro.close()  # 没开始跑就被取消的协程：关掉，免得「never awaited」告警
+                self.kick()  # 输入在等待工具期间变过，也要在环节结束后继续对账
 
         t = asyncio.create_task(runner())
         self._tasks.add(t)
@@ -803,10 +890,19 @@ class EpisodePipeline:
         self._say(f"✓ 第 {ep} 集视频提示词完成")
 
     async def _render(self, ep: int, shots_id: str, refs_id: str) -> None:
+        # 排队等渲染信号量期间也可能改稿 / 换脸，派发时通过的视图不能一直沿用。
+        view = self._scan()
+        current = f"{view['shots'].get(ep, '')}|{view['refs_sig'] or view['refs']}"
+        if (
+            view["shots"].get(ep) != shots_id
+            or shots_id in view["outdated_shots"]
+            or current != self._inputs.get(f"render:{ep}")
+        ):
+            return
         self._say(f"🎬 开始渲染第 {ep} 集视频…")
         r = await self.registry.invoke(
             "drama_render_shots",
-            {"shots_id": shots_id, "rendered_id": refs_id, "episode": ep},
+            {"shots_id": shots_id, "rendered_id": view["refs"], "episode": ep},
         )
         if self._needs_human(f"render:{ep}", r, f"渲第 {ep} 集"):
             return
