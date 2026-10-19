@@ -17,6 +17,7 @@ cookies*.txt
 # 运行时产物
 /workspace/
 !/workspace/.gitkeep
+/output/
 
 # 缓存与日志
 *.log

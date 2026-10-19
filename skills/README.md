@@ -73,7 +73,7 @@ Skill Hub 采用**两级披露**：
   （主文档讲流程、参考文档讲细节、按需拉，见 drama-script / seedance-prompting）。
   筛选只看 frontmatter 的 `scope`/`applies_to`/`stage`，不看目录结构
 - `applies_to` 的词：短剧 / 抖音 / 广告（这三个都属于「短视频」，写 `短视频` 就三条视频产线都生效）/
-  图文 / 文案 / 图像
+  图文 / 文案 / 图像 / 电商
 - 以 `_` 开头的文件不会被加载（如 `_TEMPLATE.md`）
 
 ---
@@ -144,3 +144,15 @@ Skill Hub 和 MCP Hub 共用一个 `capability_budget`（见 `config/capability_
 | `wechat-longform-structure.md` | 图文 · 公众号长文 |
 | `poster-prompt-handbook.md` | 图像 · 海报 prompt |
 | `compliance-redlines.md` | 全局 · 合规红线 |
+
+## 电商详情页
+
+`ecommerce-pdp-production/SKILL.md` 已启用，适用 `电商` 产线（`/type 5`）。
+含需求与品类路由、逐屏七段式方案、质量门禁、合规参考和 5 张技法卡。
+参考资料支持子目录，例如 `load_skill_reference(skill="ecommerce-pdp-production", name="cards/detail__macro-texture")`；卡片修改同样参与热加载。
+
+## 抖音与电商扩展库
+
+`short-commerce-library/SKILL.md` 对抖音、电商和广告产线生效。通过 7 篇适配指南和分类索引，按需使用 80 套创作方法；575 个源文件完整保存在其 `references/source/`，逐文件哈希见 `source-manifest.json`。
+
+源文件不会注册成 80 个独立技能，也不会执行其脚本。`metadata.source_reference_prefixes: [source]` 标识来源资料；读取每一页时工具都附来源边界说明。目录超过 24 篇时主文档只附精简导航，使用 `list_skill_references(skill=..., prefix=..., query=..., offset=..., limit=...)` 查完整目录，再按名称读取正文。
