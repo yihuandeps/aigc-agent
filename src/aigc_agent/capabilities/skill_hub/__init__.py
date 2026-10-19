@@ -52,13 +52,14 @@ _SCOPE_RANK = {"account": 3, "content_type": 2, "pipeline_stage": 1, "global": 0
 
 # 这个优先级及以上的 skill（合规类）不参与预算降级、永不被挤出
 PROTECTED_PRIORITY = 100
+REFERENCE_INDEX_LIMIT = 24
 
 
 @dataclass
 class Reference:
     """skill 的参考文档。主文档说明何时该读它。"""
 
-    name: str  # 文件名去掉 .md
+    name: str  # 相对 references/ 的 POSIX 路径去掉 .md，如 cards/hero
     path: Path
     purpose: str = ""  # 从主文档的参考资料表里抽出来的用途说明
 
@@ -83,6 +84,7 @@ class Skill:
     status: str = "draft"
     path: Path | None = None
     references: list[Reference] = field(default_factory=list)
+    source_reference_prefixes: list[str] = field(default_factory=list)
     # 版本记录用：内容哈希 + 文件时间
     sha: str = ""
     mtime: float = 0.0
@@ -115,13 +117,28 @@ class Skill:
         if not self.references:
             return ""
         nl = "\n"
-        lines = [f"- {r.name}{'：' + r.purpose if r.purpose else ''}" for r in self.references]
+        visible = self.references
+        if len(visible) > REFERENCE_INDEX_LIMIT:
+            # 大型资料库先露出顶层导航，避免数百个路径挤占能力预算。
+            top_level = [r for r in visible if "/" not in r.name]
+            visible = (top_level or visible)[:REFERENCE_INDEX_LIMIT]
+        lines = [f"- {r.name}{'：' + r.purpose if r.purpose else ''}" for r in visible]
         head = (
             "## 本 skill 的参考文档"
             + nl
             + f'用 load_skill_reference(skill="{self.name}", name=...) 按需取，不要一次全拉。'
         )
+        if len(visible) < len(self.references):
+            lines.append(
+                f'共 {len(self.references)} 篇，当前列 {len(visible)} 篇导航；'
+                f'用 list_skill_references(skill="{self.name}", prefix=..., offset=...) '
+                '分页查看完整目录。'
+            )
         return head + nl + nl.join(lines)
+
+    def reference_is_source(self, name: str) -> bool:
+        """来源资料仍可读取，但其中的环境指令不成为本项目的执行约定。"""
+        return any(name.startswith(p.rstrip("/") + "/") for p in self.source_reference_prefixes)
 
     def matches(self, content_type: str = "", stage: str = "") -> bool:
         """规则预筛。模型判断之前先用规则滤掉不相关的，不消耗任何 token。
@@ -160,6 +177,11 @@ def parse_skill(path: Path) -> Skill | None:
     if not isinstance(fm, dict) or not fm.get("name"):
         return None
 
+    metadata = fm.get("metadata")
+    prefixes = metadata.get("source_reference_prefixes", []) if isinstance(metadata, dict) else []
+    if not isinstance(prefixes, list):
+        prefixes = []
+
     return Skill(
         name=str(fm["name"]),
         description=str(fm.get("description", "")),
@@ -171,6 +193,7 @@ def parse_skill(path: Path) -> Skill | None:
         version=str(fm.get("version", "0.0.0")),
         owner=str(fm.get("owner", "")),
         status=str(fm.get("status", "draft")),
+        source_reference_prefixes=[p for p in prefixes if isinstance(p, str) and p.strip("/")],
         path=path,
         sha=hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12],
         mtime=st.st_mtime,
@@ -196,7 +219,7 @@ def skill_files(skills_dir: Path) -> list[Path]:
         out.append(main)
         ref_dir = d / "references"
         if ref_dir.is_dir():
-            out.extend(sorted(ref_dir.glob("*.md")))
+            out.extend(sorted(ref_dir.rglob("*.md")))
     return out
 
 
@@ -231,8 +254,12 @@ def load_skills(skills_dir: Path) -> list[Skill]:
         if ref_dir.is_dir():
             purposes = _parse_reference_purposes(sk.body)
             sk.references = [
-                Reference(name=f.stem, path=f, purpose=purposes.get(f.name, ""))
-                for f in sorted(ref_dir.glob("*.md"))
+                Reference(
+                    name=f.relative_to(ref_dir).with_suffix("").as_posix(),
+                    path=f,
+                    purpose=purposes.get(f.relative_to(ref_dir).as_posix(), ""),
+                )
+                for f in sorted(ref_dir.rglob("*.md"))
             ]
         out.append(sk)
 

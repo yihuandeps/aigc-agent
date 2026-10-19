@@ -120,7 +120,7 @@ def check_cmd() -> None:
     """体检：哪些文件解析不了、哪些正文超长、哪些还没写 owner。"""
     problems: list[str] = []
     for f in skill_files(SKILLS_DIR):
-        if f.parent.name == "references":
+        if "references" in f.relative_to(SKILLS_DIR).parts[:-1]:
             continue
         s = parse_skill(f)
         if s is None:
