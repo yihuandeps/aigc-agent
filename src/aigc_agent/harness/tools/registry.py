@@ -390,6 +390,11 @@ class ScopedRegistry:
         return self.parent.expand(name)
 
     @property
+    def expanded(self) -> list[str]:
+        """把本作用域内的展开变化交给 Loop，下一次请求即可刷新 schema。"""
+        return [n for n in self.parent.expanded if n in self.names]
+
+    @property
     def pending_expansion(self) -> list[str]:
         return [n for n in self.parent.pending_expansion if n in self.names]
 
@@ -401,7 +406,7 @@ class ScopedRegistry:
             ok, reason = await self.gate.check(meta, args)
             if not ok:
                 return ToolResult(ok=False, error=reason)
-        result = await self.parent.invoke_ungated(name, args)
+        result = await self.invoke_ungated(name, args)
         settle = getattr(self.gate, "settle", None)
         if callable(settle):
             settle(meta, args, result)
@@ -410,6 +415,17 @@ class ScopedRegistry:
     async def invoke_ungated(self, name: str, args: dict[str, Any]) -> ToolResult:
         if name not in self.names:
             return self._forbidden(name)
+        if name == self.expand_tool_name:
+            # 元工具绑定的是父注册表；放过去之前须限制它要展开的名字，
+            # 否则子代理能改变无权工具的全局展开状态。
+            names = args.get("names") or []
+            if isinstance(names, str):
+                names = [names]
+            if not isinstance(names, (list, tuple)):
+                return ToolResult(ok=False, error="names 必须是工具名列表")
+            denied = [str(n) for n in names if str(n) not in self.names]
+            if denied:
+                return ToolResult(ok=False, error=f"子代理无权展开工具：{', '.join(denied)}")
         return await self.parent.invoke_ungated(name, args)
 
     def _forbidden(self, name: str) -> ToolResult:
