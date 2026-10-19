@@ -108,7 +108,7 @@ class HostingFunctions:
         except KeyError:
             return ToolResult(ok=False, error=f"没有资产 {asset_id}")
         url, err = await self.hosting.ensure_asset(self.store, a, 20, force=force)
-        if err and not url:
-            return ToolResult(ok=False, error=err)
+        if not url.startswith(("http://", "https://")):
+            return ToolResult(ok=False, error=err or "上传后没有拿到可用的公网链接")
         note = f"（{err}）" if err else ""
         return ToolResult(content=f"资产 {a.id} 的参考链接：{url}{note}", asset_ref=a.id)

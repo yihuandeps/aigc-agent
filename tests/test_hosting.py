@@ -199,6 +199,34 @@ async def test_托管工具_host_file登记并上传(tmp_path: Path):
     assert not r2.ok and "hosting.yaml" in r2.error
 
 
+async def test_local_upload_failure_is_not_reported_as_reference_success(tmp_path: Path):
+    store = AssetStore()
+    local = await asyncio.to_thread(_write, tmp_path / "product.png")
+    asset = store.create("", type_=AssetType.IMAGE, gen_params={"local": str(local)})
+    asset.uri = str(local)
+    store.put(asset)
+    hosting, _ = _hosting(fail=True)
+    url, err = await hosting.ensure_asset(store, asset, 20)
+    assert url == "" and "上传失败" in err
+    result = await HostingFunctions(store, hosting).invoke("host_asset", {"asset_id": asset.id})
+    assert not result.ok and "上传失败" in result.error
+    assert store.get(asset.id).uri == str(local)
+    assert "hosted" not in store.get(asset.id).gen_params
+
+
+async def test_failed_refresh_preserves_existing_remote_reference_with_warning(tmp_path: Path):
+    store = AssetStore()
+    local = await asyncio.to_thread(_write, tmp_path / "product.png")
+    asset = store.create("", type_=AssetType.IMAGE, gen_params={"local": str(local)})
+    asset.uri = "https://cdn.example.com/existing.png"
+    asset.created_at = time.time() - 30 * 3600
+    store.put(asset)
+    hosting, _ = _hosting(fail=True)
+    result = await HostingFunctions(store, hosting).invoke("host_asset", {"asset_id": asset.id})
+    assert result.ok and asset.uri in result.content and "上传失败" in result.content
+    assert store.get(asset.id).uri == asset.uri
+
+
 # ---------------------------------------------------------------- 短剧链
 
 

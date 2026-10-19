@@ -501,7 +501,9 @@ class Hosting:
             return "", "没有本地副本也没有链接"
         url, err = await self.host_file(local, f"{asset.id}{local.suffix.lower()}")
         if err:
-            return (asset.uri or ""), err
+            # 上传失败时只能回退到已有公网链接；本地路径不是可用的参考 URL。
+            previous = asset.uri or ""
+            return (previous if previous.startswith(("http://", "https://")) else ""), err
         asset.uri = url
         asset.gen_params["hosted"] = {"url": url, "at": time.time(), "via": self.config.type}
         asset.gen_params.setdefault("local", str(local))
