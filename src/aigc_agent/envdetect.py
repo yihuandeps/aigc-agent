@@ -42,11 +42,53 @@ def workspace_root() -> Path:
         )
     return PROJECT_ROOT / "workspace"
 
-# 按优先级找代理：项目 .env > 进程环境 > Claude Code 设置
+# 按优先级找代理：进程环境 > 项目 .env > Claude Code 设置
 _CLAUDE_SETTINGS = [
     Path.home() / ".claude" / "settings.json",
     Path.home() / ".claude" / "settings.local.json",
 ]
+
+_PROXY_KEYS = {"HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "NO_PROXY"}
+# httpx / urllib 在区分大小写的平台优先小写变量；Windows 环境变量本身不区分大小写。
+_PROXY_LOOKUP = ("https_proxy", "HTTPS_PROXY", "http_proxy", "HTTP_PROXY", "all_proxy", "ALL_PROXY")
+# 只允许热重载本项目注入、且此后没有被外部修改的代理变量。
+_managed_proxies: dict[str, tuple[str, str]] = {}
+_external_proxy_overrides: set[str] = set()
+
+
+def _env_key(key: str) -> str:
+    return key.upper() if os.name == "nt" else key
+
+
+def _read_dotenv(path: Path, *, proxies_only: bool = False) -> dict[str, str]:
+    if not path.exists():
+        return {}
+    values: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        if key and (not proxies_only or key.upper() in _PROXY_KEYS):
+            values.setdefault(_env_key(key), value.strip().strip("'\""))
+    return values
+
+
+def _set_proxy_default(key: str, value: str, source: str) -> bool:
+    key = _env_key(key)
+    aliases = {_env_key(key.upper()), _env_key(key.lower())}
+    if key in os.environ or aliases & _external_proxy_overrides:
+        return False
+    # Linux/macOS 的大小写是两个变量，但代表同一配置；不能借小写优先级盖过外部大写值。
+    for alias in aliases:
+        if alias in os.environ:
+            managed = _managed_proxies.get(alias)
+            if managed is None or managed[0] != os.environ[alias]:
+                return False
+    os.environ[key] = value
+    _managed_proxies[key] = (value, source)
+    return True
 
 # 每个能力需要哪个密钥，以及缺了会怎样
 REQUIREMENTS = [
@@ -82,15 +124,11 @@ def load_dotenv(path: Path | None = None) -> list[str]:
     """
     path = path or PROJECT_ROOT / ".env"
     loaded: list[str] = []
-    if not path.exists():
-        return loaded
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        key, value = key.strip(), value.strip().strip("'\"")
-        if key and key not in os.environ:
+    for key, value in _read_dotenv(path).items():
+        if key.upper() in _PROXY_KEYS:
+            if _set_proxy_default(key, value, f"{path.name} 的 {key}"):
+                loaded.append(key)
+        elif key not in os.environ:
             os.environ[key] = value
             loaded.append(key)
     return loaded
@@ -105,7 +143,7 @@ def _proxy_from_claude() -> tuple[str | None, str]:
             env = (json.loads(f.read_text(encoding="utf-8")) or {}).get("env") or {}
         except Exception:  # noqa: BLE001
             continue
-        for key in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
+        for key in _PROXY_LOOKUP:
             if env.get(key):
                 return env[key], f"{f.name} 的 env 段"
     return None, ""
@@ -113,22 +151,50 @@ def _proxy_from_claude() -> tuple[str | None, str]:
 
 def detect(auto_proxy: bool = True) -> EnvReport:
     """探测环境。auto_proxy=False 时不去翻 Claude 配置（换机部署时更可控）。"""
-    r = EnvReport()
-    r.dotenv_loaded = load_dotenv()
+    return _report(load_dotenv(), auto_proxy=auto_proxy)
 
-    for key in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
+
+def reload_proxy_settings(path: Path | None = None, auto_proxy: bool = True) -> EnvReport:
+    """仅重载代理；保留外部环境覆盖，不触碰密钥或其他 .env 配置。"""
+    path = path or PROJECT_ROOT / ".env"
+    # 先读成功再撤掉旧值，读取失败时现有连接配置仍完整。
+    values = _read_dotenv(path, proxies_only=True)
+    for key, (value, _) in list(_managed_proxies.items()):
+        if os.environ.get(key) == value:
+            del os.environ[key]
+        else:
+            # 包括外部删除：以后也不抢回该变量的所有权。
+            _external_proxy_overrides.add(key)
+        del _managed_proxies[key]
+    loaded = [
+        key for key, value in values.items()
+        if _set_proxy_default(key, value, f"{path.name} 的 {key}")
+    ]
+    return _report(loaded, auto_proxy=auto_proxy)
+
+
+def _report(loaded: list[str], *, auto_proxy: bool) -> EnvReport:
+    r = EnvReport(dotenv_loaded=loaded)
+
+    for key in _PROXY_LOOKUP:
         if os.environ.get(key):
-            r.proxy, r.proxy_source = os.environ[key], f"环境变量 {key}"
+            r.proxy, r.proxy_source = os.environ[key], f"环境变量 {_env_key(key)}"
+            managed = _managed_proxies.get(_env_key(key))
+            if managed and managed[0] == r.proxy:
+                r.proxy_source = managed[1]
             break
 
     if not r.proxy and auto_proxy:
         proxy, src = _proxy_from_claude()
         if proxy:
             # 注入进程环境，各 provider 统一从这里取
-            os.environ.setdefault("HTTPS_PROXY", proxy)
-            os.environ.setdefault("HTTP_PROXY", proxy)
-            os.environ.setdefault("NO_PROXY", "localhost,127.0.0.1,::1")
-            r.proxy, r.proxy_source = proxy, src
+            _set_proxy_default("HTTPS_PROXY", proxy, src)
+            _set_proxy_default("HTTP_PROXY", proxy, src)
+            _set_proxy_default("NO_PROXY", "localhost,127.0.0.1,::1", src)
+            for key in _PROXY_LOOKUP:
+                if os.environ.get(key):
+                    r.proxy, r.proxy_source = os.environ[key], src
+                    break
 
     r.ffmpeg = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
 

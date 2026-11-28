@@ -9,7 +9,7 @@ requires-python = ">=3.11"
 #   Windows: winget install Gyan.FFmpeg  或  choco install ffmpeg
 #   验证:    ffmpeg -version
 dependencies = [
-    "openai>=3.0",              # Kimi 走 OpenAI 兼容协议，AsyncOpenAI；3.0 起底层是 httpx2，网关直接传 httpx2.AsyncClient
+    "openai>=3.0",              # Kimi 走 OpenAI 兼容协议，AsyncOpenAI；3.0 起默认 HTTP 客户端是 httpx2
     "httpx2>=2.7",              # 网关 / 媒体 / 托管 / 下载等模块直接 import（2026-10-06 补声明，之前靠 openai 顺带装上）
     "pydantic>=2.7",            # 全部 schema
     "pyyaml>=6.0",              # 配置与图定义

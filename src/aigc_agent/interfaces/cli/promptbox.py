@@ -43,7 +43,7 @@ COMMANDS: tuple[tuple[str, str], ...] = (
     ("/cut", "镜头超 3 秒：/cut 拦 不进成片（超了自动重生成 1 次）· /cut 标 只标出来（默认）"),
     ("/rename", "把已生成的图/视频改成带序号的可读文件名（/rename dry 只看计划）"),
     ("/rollback", "回退到某个资产版本重来：/rollback as_xxx"),
-    ("/retry", "同一轮续跑（网络失败后不用重发话）"),
+    ("/retry", "刷新代理配置并同一轮续跑（网络失败后不用重发话）"),
     ("/budget", "预算用量；/budget set 金额 300 视频秒 900 改额度；/budget allow 50 临时追加；"
                 "/budget reset 清零本次开工的用量"),
     ("/auto", "自动人审：/auto on 打开、/auto off 关闭（在跑的跑完）、/auto stop 硬停、"

@@ -8,6 +8,7 @@
 |---|---|---|
 | [0xsline/short-drama](https://github.com/0xsline/short-drama) | MIT | `skills/drama-script/` |
 | [LearnPrompt/awesome-seedance](https://github.com/LearnPrompt/awesome-seedance) | 代码 MIT · 策划内容 CC BY 4.0 · 案例原文归原作者 | `skills/seedance-prompting/`、`scripts/build_seedance_skill.py` 生成的参考文档、`config/recipes/ugc-vlog.yaml`、`config/recipes/product-ad.yaml` |
+| [LearnPrompt/goodcase](https://github.com/LearnPrompt/goodcase) | MIT · 案例提示词原文归原作者 | `skills/goodcase-video-library/references/source/` |
 | [procmeans/rainwell-douyin-viral-analyzer](https://github.com/procmeans/rainwell-douyin-viral-analyzer) | **上游未声明许可证** | `src/aigc_agent/domain/functions/vendor/douyin/`、`src/aigc_agent/domain/functions/vendor/assets/report.css`、`skills/douyin-viral-analyzer.md`、`skills/data-fetching.md` |
 | [yaohaoliang141-max/ai-character-passport](https://github.com/yaohaoliang141-max/ai-character-passport) | 仅借鉴思路，未复制代码 | `src/aigc_agent/domain/storyboard/` |
 
@@ -119,3 +120,11 @@ SOFTWARE.
 内部作者、来源及原文件路径、大小和 SHA-256 记录见 `skills/short-commerce-library/source-manifest.json`。原文、脚本与资产沿用各自已有声明；本项目的许可不额外授予这些来源资料的权利。缺少许可声明的资料不在此推断为开放许可。
 
 本次新增主技能和适配指南接入当前 Agent 的既有工具；源脚本、专用平台接口与调度服务没有自动执行或注册。
+
+## LearnPrompt/goodcase（MIT）
+
+- 上游：https://github.com/LearnPrompt/goodcase （commit `e391555`，2026-11-28 拉取，路径 `skills/generated/`）
+- 本仓库中的位置：`skills/goodcase-video-library/references/source/`，收录上游全部视频类目录共 72 个（21 个题材版 + 51 个按创作者归纳的变体），每个含 `SKILL.md` 与 `references/cases.md`，逐字节保存；上游 `LICENSE` 原样放在同目录。图像类与网页类目录未收录。
+- 文件路径、大小与 SHA-256 记录在 `skills/goodcase-video-library/source-manifest.json`。
+- `skills/goodcase-video-library/SKILL.md` 与 `references/catalog.md`、`references/runtime-adaptation.md` 为本项目编写的中文入口与工具适配说明。
+- 许可：上游代码与 skill 文本为 MIT，Copyright (c) 2026 LearnPrompt。`cases.md` 中摘录的案例提示词出自各原作者（每条附原帖链接与 GoodCase 链接），权利归原作者，MIT 不覆盖其权利。

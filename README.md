@@ -26,6 +26,8 @@
 
 抖音与电商还可按需使用 [创作扩展库](skills/short-commerce-library/SKILL.md)：种草 Hook、探店 Vlog、服装美妆、品牌视觉、广告分镜、素材裂变及增长复盘。包含 80 套创作方法和当前工具适配指南；附带脚本与未接入服务没有自动启用。
 
+三条视频产线都可按需使用 [视频题材写法库](skills/goodcase-video-library/SKILL.md)：恐怖悬疑、反转喜剧、宠物、美食 ASMR、POV/Vlog、旅行、动作打戏、奇幻科幻、产品广告、DV 怀旧等 21 类文生视频题材，每类附 GoodCase 公开案例证据（另含 51 个按创作者归纳的变体）。
+
 ## 设计上的几个特点
 
 - **人审是工具，不是流程节点**：模型自己判断什么时候调用 `request_review`，主循环真的挂起；你输入 `a` 采纳 / `r` 打回 / `j` 退回后，它带着你的意见接着干。
@@ -224,6 +226,7 @@ lint-imports                        # 分层依赖检查（不要用 python -m i
 
 - [0xsline/short-drama](https://github.com/0xsline/short-drama)（MIT）：短剧剧本创作方法论，用在 `skills/drama-script/`
 - [LearnPrompt/awesome-seedance](https://github.com/LearnPrompt/awesome-seedance)（代码 MIT / 策划内容 CC BY 4.0）：Seedance 提示词模板与案例，用在 `skills/seedance-prompting/`
+- [LearnPrompt/goodcase](https://github.com/LearnPrompt/goodcase)（MIT）：GoodCase 视频题材 skill 与案例证据，用在 `skills/goodcase-video-library/`
 - [procmeans/rainwell-douyin-viral-analyzer](https://github.com/procmeans/rainwell-douyin-viral-analyzer)：抖音爆款拆解的抓取脚本与方法论（上游未声明许可证，版权归原作者）
 - [yaohaoliang141-max/ai-character-passport](https://github.com/yaohaoliang141-max/ai-character-passport)：角色护照的思路
 
