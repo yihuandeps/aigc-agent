@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import re
 import sys
 from pathlib import Path
@@ -62,6 +63,7 @@ from ...harness.model.config import ModelsConfig  # noqa: E402
 from ...harness.tools.provider import ToolMeta  # noqa: E402
 from .analytics_cmd import app as analytics_app  # noqa: E402
 from .assets_cmd import app as assets_app  # noqa: E402
+from .banner import live_banner  # noqa: E402
 from .budget_prompt import parse_budget, render_budget  # noqa: E402
 from .drama_cmd import app as drama_app  # noqa: E402
 from .graph_cmd import app as graph_app  # noqa: E402
@@ -81,8 +83,8 @@ from .story_cmd import app as story_app  # noqa: E402
 from .video_cmd import app as video_app  # noqa: E402
 
 app = typer.Typer(
-    help="AIGC 内容创作 Agent —— 短视频/图文/文案生产",
-    no_args_is_help=True,
+    help="AIGC 内容创作 Agent —— 短视频/图文/文案生产。直接敲 agent 就进对话",
+    invoke_without_command=True,
     add_completion=False,
 )
 console = Console()
@@ -99,7 +101,23 @@ app.add_typer(analytics_app, name="analytics")
 app.add_typer(sessions_app, name="sessions")
 app.add_typer(assets_app, name="assets")
 register_setup(app)
-register_start(app)  # agent new：先问做短视频还是短剧
+register_start(app)  # agent new：直接进对话（可带主题 / 剧本 / 产线）
+
+
+def _version() -> str:
+    try:
+        from importlib.metadata import version
+
+        return version("aigc-agent")
+    except Exception:  # noqa: BLE001 — 没装成包（直接跑源码）就不显示版本
+        return ""
+
+
+@app.callback()
+def _root(ctx: typer.Context) -> None:
+    """只敲 agent（不带子命令）= 进对话。之前会打印一屏帮助，人还得再猜敲哪个。"""
+    if ctx.invoked_subcommand is None:
+        asyncio.run(_chat(False, "main_agent", ""))
 
 
 # ---------------------------------------------------------------- 事件渲染
@@ -207,6 +225,19 @@ def _brief(value: Any, limit: int = 90) -> str:
         return ""
     s = str(value).replace("\n", " ")
     return escape(s if len(s) <= limit else s[:limit] + "…")
+
+
+# 进对话后的第一句提示：告诉人现在该说什么（2026-11-28：之前 agent new 选完短剧
+# 就退回 PowerShell，人接着打的「还没有」成了一条报错的命令）
+_STARTERS: dict[str, str] = {
+    "drama": "有剧本就把文件路径发给我（或直接粘贴）；还没有就说说你的想法，"
+             "比如「想做一个外卖骑手的悬疑短剧」，我们先聊点子。",
+    "douyin": "想做什么方向？说个主题或贴个链接，比如「职场新人避坑」，我去拉热点、定选题。",
+    "ad": "说说产品和卖点，有产品图就把路径发给我。",
+    "design": "要做什么图？海报、封面还是配图，说说主题和文案。",
+    "ecommerce": "发我商品图路径和卖点，说一下要上哪个平台。",
+    "": "直接说你想做什么，比如「想做一部悬疑短剧」「帮我做条抖音口播」。",
+}
 
 
 def _line_label(agent: Any) -> str:
@@ -1065,8 +1096,13 @@ def chat(
     asyncio.run(_chat(verbose, role, session))
 
 
-async def _chat(verbose: bool, role: str, session: str = "") -> None:
+async def _chat(
+    verbose: bool, role: str, session: str = "", line: str = "", first: str = ""
+) -> None:
     quiet_shutdown_noise()
+    # logo 在装配期间水波般流动（2026-11-28 用户要的），装配完停住
+    intro = contextlib.ExitStack()
+    intro.enter_context(live_banner(console, _version()))
     board = ProgressBoard(console)
     # 输入枢纽：stdin 由一根线程常驻读，一轮在跑时打字会排队，/stop 停、/now 插队。
     # 2026-09-22 用户要的：底部钉一个不消失的输入框，敲 / 弹命令菜单、模糊搜索。
@@ -1127,8 +1163,11 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
     agent.pipeline.note = lambda m: console.print(f"[dim]{escape(str(m))}[/]")
     # 两个停点（参考图看脸、第 1 集看片）：有人在控制台前才开 —— 停下来等的是 /auto go
     agent.pipeline.gates = True
-    await agent.setup()
-    restored = await agent.restore_session()
+    try:
+        await agent.setup()
+        restored = await agent.restore_session()
+    finally:
+        intro.close()  # logo 停在最后一帧，下面开始要人输入了
 
     # 产物目录（2026-09-22 用户定）：**默认就是他打开 Agent 的这个文件夹**，不再问一次 ——
     # 内容都在本地跑，生成的东西该落在他眼前的目录里。产物目录 = 项目（缺口 A）。
@@ -1157,6 +1196,9 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
 
     # 产线标签（2026-09-23 用户要的）：让用户自己选这次做哪类内容。老 session 沿用记住的；
     # 回车 = 不限定（模型按系统提示词自己判断）；之后 /type 随时改。
+    preset = parse_line(line) if line else None
+    if preset is not None:
+        agent.set_content_line(preset.key)
     if agent.session_store is not None and not agent.content_line:
         console.print(
             Panel(lines_menu(), title="这次做哪类内容？（回车 = 不限定，之后 /type 可改）",
@@ -1174,44 +1216,23 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
     await _confirm_budget(agent, hub)
 
     provider, _ = agent.config.text.resolve(role)
+    # 2026-11-28：开场面板只留真正要看的几行；全部命令 /help，状态 /stat
     console.print(
         Panel(
-            f"模型 [bold]{provider.model}[/]  角色 [bold]{role}[/]\n"
-            f"工具 {len(agent.registry.catalog())} 个 · "
-            f"窗口 {agent.memory.policy.window_turns} 轮"
-            f"（涨到 {agent.memory.policy.evict_at} 轮批量驱逐）\n"
-            f"skill {len(agent.skills.available)} 篇（改 skills/*.md 存盘即生效）\n"
-            f"产线 [bold]{_line_label(agent)}[/]"
-            "（短剧 / 抖音短视频 / 广告 / 设计 / 电商，/type 可改）\n"
-            f"画幅 [bold]{aspect_label(agent.aspect_ratio)}[/]"
-            "（/ratio 可改：16:9 横屏 / 9:16 竖屏 / 1:1 方形）\n"
-            f"产物目录 [bold]{agent.output_prefs.root}[/]"
-            "（当前文件夹；生成的东西默认都落这里，/out 可改）\n"
-            f"项目 [bold]{escape(agent.project_title)}[/] [dim]{agent.project}[/]"
-            "（资产、记忆、单项目预算都按它分开；一个文件夹一个项目）\n"
-            f"视频模型 [bold]{getattr(agent.media_fns, 'video_lock', '') or '未锁定'}[/] · "
-            f"生图模型 [bold]{getattr(agent.media_fns, 'image_lock', '') or '未锁定'}[/]"
-            "（换模型会先问你：对话里说要换哪个，确认 a 才生效）\n"
-            f"[dim]/exit 退出   /stat 状态   /tools 工具   /trace 痕迹   /mermaid 流程图\n"
-            f"/rollback <资产id> 回退到某版本重来   /budget 各级用量与额度\n"
-            f"/budget set 金额 300 视频秒 900 视频 80 图 100 改本次开工的额度"
-            f"   /budget allow 50 临时追加 50 元\n"
-            f"/budget reset 新开一段工（清零本次开工的用量；单日 / 单项目累计在台账里，不清）\n"
-            f"/rename 把已生成的图/视频改成带序号的可读文件名（/rename dry 只看计划）\n"
-            f"/brief 记忆简报   /skills 已加载的 skill 与能力区占用\n"
-            f"模型请人审时会暂停等你决策：a 采纳（可带补充）· r 打回（必填理由）· j 退回\n"
-            f"/auto on 后小节点人审自动采纳、大节点（剧本/视频生成/图片生成）仍问你一次，"
-            f"渲图 / 渲一集之前整批报价问你一次；\n"
-            f"按集流水在参考图渲完、第 1 集渲完各停一次，/auto go 放行；/auto stop 硬停"
-            f"（在跑的渲染当场取消）\n"
-            f"挂起/撞线的活当场接着跑不用再发话触发（长剧批量出稿用），Ctrl+C 随时叫停\n"
-            f"生成过程中照样能打字：会排队、本轮结束后自动发送；/stop 立即停止当前一轮，\n"
-            f"/now <消息> 停止当前并立即发送这条；/queue 看排队、/queue clear 清空\n"
-            f"断网/超时会在同一轮里自动等着重试，仍失败后 /retry 接着跑（本轮进度不丢）[/]",
+            f"产线 [bold]{_line_label(agent)}[/]（/type 换）· "
+            f"画幅 [bold]{aspect_label(agent.aspect_ratio)}[/]（/ratio 换）· "
+            f"模型 [dim]{provider.model}[/]\n"
+            f"产物存到 [bold]{agent.output_prefs.root}[/]（/out 换）\n"
+            "[dim]直接打字聊就行。常用：/投喂 养审美 · /口味 看它学到的偏好 · /stop 停下 · "
+            "/help 全部命令 · /exit 退出\n"
+            "它请你审核时：a 采纳 · r 打回（写一句理由，它会记住）· j 退回[/]",
             title="AIGC Agent",
             border_style="cyan",
         )
     )
+    starter = _STARTERS.get(agent.content_line, _STARTERS[""])
+    if not restored and not first:
+        console.print(f"[cyan]{starter}[/]")
     if restored:
         console.print(
             f"[green]↺ 已恢复这个文件夹上次的 {restored} 轮对话[/]"
@@ -1233,10 +1254,16 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
     try:
         while True:
             try:
-                try:
-                    text = await hub.next_message("\n[bold cyan]你[/] ")
-                except (EOFError, KeyboardInterrupt):
-                    break
+                if first:
+                    # agent new 带进来的第一句（主题 / 剧本），不用再打一遍
+                    text, first = first, ""
+                    shown = text[:200] + ("…" if len(text) > 200 else "")
+                    console.print(f"\n[bold cyan]你[/] {escape(shown)}")
+                else:
+                    try:
+                        text = await hub.next_message("\n[bold cyan]你[/] ")
+                    except (EOFError, KeyboardInterrupt):
+                        break
 
                 text = text.strip()
                 loop_errors = 0

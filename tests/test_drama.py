@@ -417,8 +417,17 @@ def test_四条产线的差别写清楚了():
     assert "当前产线" in P and "不要再问" in P, "用户选过产线就别再问"
 
 
-def test_引导入口列出两条产线():
-    from aigc_agent.interfaces.cli.start_cmd import LINES
+def test_引导入口直接进对话(tmp_path):
+    """2026-11-28：agent new 不再选完就退回 PowerShell，参数换成对话的产线和第一句。"""
+    import pytest
 
-    assert {v[0] for v in LINES.values()} == {"video", "drama"}
-    assert all(v[2] for v in LINES.values()), "有产线没写说明，用户选不出来"
+    from aigc_agent.interfaces.cli.start_cmd import first_message
+
+    assert first_message() == ("", "")
+    assert first_message("外卖骑手悬疑") == ("", "外卖骑手悬疑")
+    script = tmp_path / "剧本.txt"
+    script.write_text("第一集……", encoding="utf-8")
+    line, first = first_message(file=str(script))
+    assert line == "drama" and str(script.resolve()) in first
+    with pytest.raises(FileNotFoundError):
+        first_message(file=str(tmp_path / "没有.txt"))
