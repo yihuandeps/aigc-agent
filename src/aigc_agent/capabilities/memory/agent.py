@@ -32,10 +32,13 @@ import contextlib
 import json
 import re
 import time
+from collections.abc import Callable
 from typing import Any
 
 from ..subagents import SubAgentDef, SubAgentRunner
 from .brief import MemoryBrief, _similar, build_brief, transient_ttl
+from .experience import add_lesson
+from .profile import FACETS, add_signal, session_key
 from .store import Category, Keyword, Layer, Memory, MemoryStore, Polarity, Source, in_scope
 
 EXTRACT_ROLE = "memory_extract"
@@ -63,12 +66,91 @@ def extract_prompt(transcript: str) -> str:
         "  positive 用户要的 / negative 用户明确不要的 / neutral 中性事实\n"
         "**这个字段不能省**：「别写成硬广」只存关键词的话，"
         "下次召回分不清是要还是不要硬广。\n\n"
+        "**口味**：如果一条 preference 反映的是用户跨项目的创作口味（风格、剧本偏好，"
+        "比如结局爱留白、讨厌旁白解释、偏爱冷色调、人物要有灰度），"
+        "加一个 taste_facet 字段，取值只能是："
+        + "、".join(FACETS)
+        + "。只对这一个项目的要求（本剧控制在 12 集）不要加。"
+        "用户在几个版本里挑了哪个、弃了哪个，也按口味记（说清挑的那版好在哪）。\n\n"
         f"最多 {MAX_PER_BATCH} 条。没有值得记的就返回空数组。\n\n"
         "只输出 JSON 数组：\n"
         '[{"content": "一句话事实", "terms": ["关键词1", "关键词2"], '
         '"polarity": "negative", "category": "constraint", '
-        '"quote": "用户的原话片段", "confidence": 0.9}]'
+        '"quote": "用户的原话片段", "confidence": 0.9}, '
+        '{"content": "偏好开放式结局", "terms": ["结局", "开放式"], "polarity": "positive", '
+        '"category": "preference", "taste_facet": "结局", "quote": "结尾别说破", '
+        '"confidence": 0.7}]'
     )
+
+
+REVIEW_ROLE = "memory_extract"  # 人审信号归纳复用提取角色：同一类轻活，不另配模型
+
+
+def review_prompt(stage: str, decision: str, reason: str) -> str:
+    """人审决策 → 口味信号 + 创作心得。一次调用两样都要。"""
+    verdict = {"adopt": "采纳", "revise": "打回重做", "reject": "方向不对，退回上一步"}
+    return (
+        "用户刚在内容人审里做了决定，从中归纳两样东西。\n\n"
+        f"环节：{stage or '未知'}\n决定：{verdict.get(decision, decision)}\n"
+        f"用户的话：{reason}\n\n"
+        "1. tastes：这句话透露的**跨项目创作口味**（只有真的是口味才写；"
+        "「第 3 集改成 2 分钟」这种只关这一版的不算）。facet 只能取："
+        + "、".join(FACETS)
+        + "。polarity：positive=用户要的，negative=用户不要的。\n"
+        "2. lessons：一条可复用的创作心得，写成「在什么题材/环节里，什么做法被采纳或被打回，"
+        "因为什么」，让以后做同类内容时少走弯路。没有可总结的就空着。\n\n"
+        f"tastes 最多 3 条，lessons 最多 {MAX_LESSONS}条。只输出 JSON：\n"
+        '{"tastes": [{"facet": "叙事结构", "content": "不喜欢用旁白直接解释真相", '
+        '"polarity": "negative", "terms": ["旁白", "解释"]}], '
+        '"lessons": [{"content": "悬疑短剧里用物件揭示真相比旁白解释更容易被采纳", '
+        '"topic": "悬疑", "terms": ["悬疑", "物件", "旁白"]}]}'
+    )
+
+
+MAX_LESSONS = 2
+
+
+def parse_review(raw: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """宽松解析 review_prompt 的输出；坏了就两手空空，不抛。"""
+    text = (raw or "").strip()
+    m = re.search(r"```(?:json)?\s*(.+?)```", text, re.S)
+    if m:
+        text = m.group(1).strip()
+    i, j = text.find("{"), text.rfind("}")
+    if i < 0 or j <= i:
+        return [], []
+    try:
+        data = json.loads(text[i : j + 1])
+    except json.JSONDecodeError:
+        return [], []
+    if not isinstance(data, dict):
+        return [], []
+
+    def items(key: str, cap: int) -> list[dict[str, Any]]:
+        raw_items = data.get(key) or []
+        if not isinstance(raw_items, list):
+            return []
+        kept = [
+            x for x in raw_items if isinstance(x, dict) and str(x.get("content") or "").strip()
+        ]
+        return kept[:cap]
+
+    return items("tastes", 3), items("lessons", MAX_LESSONS)
+
+
+def taste_items(raw: str) -> list[dict[str, Any]]:
+    """提取结果里带 taste_facet 的那几条（它们走口味画像，不再存成项目记忆）。"""
+    try:
+        data = json.loads(_unwrap(raw))
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [
+        x for x in data[:MAX_PER_BATCH]
+        if isinstance(x, dict) and str(x.get("taste_facet") or "").strip()
+        and len(str(x.get("content") or "").strip()) >= 4
+    ]
 
 
 def parse_memories(raw: str, origin_ref: str, project_id: str = "") -> list[Memory]:
@@ -86,6 +168,8 @@ def parse_memories(raw: str, origin_ref: str, project_id: str = "") -> list[Memo
     for item in data[:MAX_PER_BATCH]:
         if not isinstance(item, dict):
             continue
+        if str(item.get("taste_facet") or "").strip():
+            continue  # 口味走画像（taste_items），不再存成一条项目记忆
         content = str(item.get("content") or "").strip()
         if len(content) < 4:
             continue
@@ -208,9 +292,14 @@ class MemoryAgent:
         self.runner = runner  # M10 运行器；没有就只用规则版 Brief
         # 队列里带着入队时的项目键：/out 换了项目之后，排着没提取完的旧项目对话不能记到
         # 新项目名下（2026-09-26）
-        self._queue: asyncio.Queue[tuple[str, str, str]] = asyncio.Queue(maxsize=queue_size)
+        # 第四项是任务类型：chat=滑出窗口的对话；review=人审决策（口味信号 + 创作心得）
+        self._queue: asyncio.Queue[tuple[str, str, str, str]] = asyncio.Queue(maxsize=queue_size)
         self._task: asyncio.Task[None] | None = None
         self.extracted = 0  # 统计用，也方便测试断言
+        self.tastes = 0  # 记下的口味信号数
+        self.lessons = 0  # 记下的心得数
+        # 某条口味第一次生效时回调（CLI 打一行提示）。异步任务里调，不能抛
+        self.on_taste_active: Callable[[Memory], None] | None = None
 
     # ---------- 生命周期 ----------
 
@@ -243,7 +332,7 @@ class MemoryAgent:
         """
         project = self.project_id if project_id is None else project_id
         try:
-            self._queue.put_nowait((transcript, origin_ref, project))
+            self._queue.put_nowait((transcript, origin_ref, project, "chat"))
         except asyncio.QueueFull:
             return False
         self.start()
@@ -251,9 +340,12 @@ class MemoryAgent:
 
     async def _worker(self) -> None:
         while True:
-            transcript, origin_ref, project = await self._queue.get()
+            payload, origin_ref, project, kind = await self._queue.get()
             try:
-                await self._extract_one(transcript, origin_ref, project)
+                if kind == "review":
+                    await self._review_one(payload, origin_ref, project)
+                else:
+                    await self._extract_one(payload, origin_ref, project)
             except Exception:  # noqa: BLE001
                 # 记忆提取失败不该让用户那一轮跟着失败，吞掉
                 pass
@@ -270,10 +362,12 @@ class MemoryAgent:
             EXTRACT_ROLE, [{"role": "user", "content": extract_prompt(transcript)}]
         )
         mems = parse_memories(resp.text, origin_ref, project)
+        for item in taste_items(resp.text):
+            self._signal(item, item.get("taste_facet"), origin_ref, project)
         kept = 0
         # 只和这个项目看得到的比（本项目 + 账号层）：之前也和没有项目键的旧记忆去重 ——
         # 用户在新剧里又说了一遍，结果只给那条被隔离的旧记忆加了分量，新剧里还是没有
-        existing = [m for m in self.store.all() if in_scope(m, project)]
+        existing = [m for m in self.store.all() if not m.kind and in_scope(m, project)]
         for m in mems:
             # 写入去重：同一件事之前记过（措辞略有出入）就不再存一条，给旧的加点分量 ——
             # 之前每批提取都新存，同一句「开头别写硬广」在简报里出现两三遍
@@ -288,6 +382,103 @@ class MemoryAgent:
             kept += 1
         self.extracted += kept
         return kept
+
+    # ---------- 持续学习：口味信号与创作心得 ----------
+
+    def _signal(
+        self,
+        item: dict[str, Any],
+        facet: Any,
+        origin_ref: str,
+        project: str,
+        source: Source = Source.INFERRED,
+    ) -> Memory | None:
+        terms = [str(t).strip() for t in (item.get("terms") or []) if str(t).strip()]
+        res = add_signal(
+            self.store,
+            facet=str(facet or ""),
+            content=str(item.get("content") or ""),
+            polarity=_enum(item.get("polarity"), Polarity, Polarity.POSITIVE),
+            origin_ref=origin_ref,
+            session=session_key(project),
+            quote=str(item.get("quote") or ""),
+            terms=terms,
+            source=source,
+        )
+        if res is None:
+            return None
+        self.tastes += 1
+        if res.became_active and self.on_taste_active is not None:
+            with contextlib.suppress(Exception):
+                self.on_taste_active(res.memory)
+        return res.memory
+
+    def record_taste(
+        self,
+        facet: str,
+        content: str,
+        polarity: str = "positive",
+        quote: str = "",
+        stated: bool = False,
+        terms: list[str] | None = None,
+    ) -> Memory | None:
+        """主 Agent 当场记一条口味信号（工具 record_taste 用）。stated=用户亲口说的偏好。"""
+        origin = f"{'human' if stated else 'chat'}:taste@{int(time.time())}"
+        return self._signal(
+            {"content": content, "polarity": polarity, "quote": quote, "terms": terms or []},
+            facet,
+            origin,
+            self.project_id,
+            source=Source.HUMAN if stated else Source.INFERRED,
+        )
+
+    def submit_review(
+        self, stage: str, decision: str, reason: str, origin_ref: str = ""
+    ) -> bool:
+        """人审决策（带理由）入队：异步归纳成口味信号和创作心得，不阻塞人审。"""
+        if not (reason or "").strip():
+            return False
+        payload = json.dumps(
+            {"stage": stage, "decision": decision, "reason": reason}, ensure_ascii=False
+        )
+        try:
+            self._queue.put_nowait((payload, origin_ref, self.project_id, "review"))
+        except asyncio.QueueFull:
+            return False
+        self.start()
+        return True
+
+    async def _review_one(self, payload: str, origin_ref: str, project: str) -> int:
+        d = json.loads(payload)
+        resp = await self.gateway.chat(
+            REVIEW_ROLE,
+            [{"role": "user", "content": review_prompt(d["stage"], d["decision"], d["reason"])}],
+        )
+        tastes, lessons = parse_review(resp.text)
+        n = 0
+        for t in tastes:
+            if self._signal(t, t.get("facet"), origin_ref, project) is not None:
+                n += 1
+        for les in lessons:
+            m = add_lesson(
+                self.store,
+                content=str(les.get("content") or ""),
+                topic=str(les.get("topic") or ""),
+                evidence_ref=origin_ref,
+                session=session_key(project),
+                terms=[str(t) for t in (les.get("terms") or []) if str(t).strip()],
+            )
+            if m is not None:
+                self.lessons += 1
+                n += 1
+        return n
+
+    async def review_now(self, stage: str, decision: str, reason: str, origin_ref: str = "") -> int:
+        """同步版，给测试用。"""
+        payload = json.dumps(
+            {"stage": stage, "decision": decision, "reason": reason}, ensure_ascii=False
+        )
+        return await self._review_one(payload, origin_ref, self.project_id)
 
     async def extract_now(self, transcript: str, origin_ref: str = "") -> int:
         """同步提取，给测试和 CLI 用。主循环不要调这个。"""

@@ -743,6 +743,21 @@ MemoryBrief {
 2. **`inferred` 来源的记忆不得自动晋升为账号层。** 否则记忆库会被模型的臆测慢慢污染，而这种污染是渐进的、很难察觉的——等发现时已经影响了几十篇内容。
 3. **冲突暴露而不裁决。** 半自动定位下，矛盾是给人看的信号，不是给 Agent 解决的问题。
 
+##### 用户画像与阅历（2026-11-28）
+
+在「一事一条」的约束记忆之外，加三类按 `Memory.kind` 区分的记忆，全部在账号层、复用同一个 Store：
+
+| kind | 内容 | 来源 | 怎么进上下文 |
+|---|---|---|---|
+| `taste` | 口味画像，按 10 个维度（题材、叙事结构、结局、节奏、人物、情感基调、台词语言、视觉风格、镜头运镜、禁区）聚合 | 滑窗抽取（带 `taste_facet`）、人审理由（`TasteRecorder` → 异步归纳）、主 Agent 的 `record_taste`、`/记住` 里的偏好句 | 已生效的每轮单独 pin（`user_taste`），并拼进写剧本 / 扩写 / 短视频简报 / 多版本候选的 prompt |
+| `story` | 用户自己的经历，带使用级别 direct / inspire / private | 只有 `save_life_story`，每次 L-external 问人 | 只经 `creative_context` |
+| `lesson` | agent 的创作心得：什么题材里什么做法被采纳 / 打回 | 人审理由归纳（inferred），数据回流支撑的标 data | 只经 `creative_context` |
+| `ref` | 用户投喂的审美样本：一句话结论在 `content`，分维度拆解在 `detail`，喜欢 / 不喜欢在 `usage` | 只有 `save_aesthetic_ref`（`/投喂` 改写成指令交给模型，模型先用 fetch_douyin / view_video / view_image / web_fetch 看清） | 只经 `creative_context`；拆出的做法按维度记成 `taste` 信号，每部作品算一个处境，3 部作品共有即生效 |
+
+和三条硬规则的关系：口味「自动生效」只在**软默认**层 —— 它不进 Brief 的 must / must_not（`build_brief` 跳过所有非空 kind），所以推测仍然不会变成硬规则。生效门槛：人亲口说的一条即可；推测的要 ≥3 条净依据、来自 ≥2 个「项目+日期」处境。反向信号记进 `counter` 抵消依据；90 天无新依据净值减半。冲突同样不裁决：两个方向各自累计证据，谁够门槛谁生效。
+
+非空 kind 默认不进每轮关键词召回（`MemoryStore.recall(kinds=("",))`）和 `search_library`，经历这类隐私只在聊创意时按主题取。内置的 `skills/life-experience-library` 提供人生处境与细节，`creative_context` 会把它的参考篇推荐给模型。
+
 #### M9. Retrieval —— 素材与知识检索
 
 - **职责**：热点库、竞品库、历史内容库、素材库（图/视频/音乐/字体）、品牌资料库的统一检索。

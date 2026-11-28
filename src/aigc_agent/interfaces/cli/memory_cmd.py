@@ -138,3 +138,47 @@ def claim_cmd(
         console.print(f"[red]{escape(str(e))}[/]")
         raise typer.Exit(1) from e
     console.print(f"[green]✓[/] {m.id} 已认领到项目 {escape(project)}：{escape(m.content)}")
+
+
+@app.command("profile")
+def profile_cmd() -> None:
+    """用户口味画像：已生效 / 观察中 / 停用自动学习的维度。"""
+    from ...capabilities.memory.profile import build_profile
+
+    console.print(Panel(build_profile(_store()).render(), title="口味画像", border_style="magenta"))
+
+
+@app.command("stories")
+def stories_cmd() -> None:
+    """用户同意保存的经历（作废用 forget）。"""
+    from ...capabilities.memory.experience import STORY, list_kind, render_story
+
+    items = list_kind(_store(), STORY)
+    if not items:
+        console.print("[dim]还没有经历[/]")
+        return
+    console.print("\n".join(escape(render_story(m)) for m in items))
+
+
+@app.command("lessons")
+def lessons_cmd() -> None:
+    """agent 从人审和数据里总结的创作心得（作废用 forget）。"""
+    from ...capabilities.memory.experience import LESSON, list_kind, render_lesson
+
+    items = list_kind(_store(), LESSON)
+    if not items:
+        console.print("[dim]还没有心得[/]")
+        return
+    console.print("\n".join(escape(render_lesson(m)) for m in items))
+
+
+@app.command("refs")
+def refs_cmd(full: bool = typer.Option(False, "--full", help="连拆解一起显示")) -> None:
+    """用户投喂过的作品（审美样本）。"""
+    from ...capabilities.memory.experience import REF, list_kind, render_reference
+
+    items = list_kind(_store(), REF)
+    if not items:
+        console.print("[dim]还没有投喂过作品[/]")
+        return
+    console.print("\n".join(escape(render_reference(m, full=full)) for m in items))

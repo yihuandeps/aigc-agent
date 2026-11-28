@@ -278,6 +278,9 @@ class ToolRegistry:
             level, why = raised
             if level != meta.permission:
                 update["permission"] = PermissionLevel(level)
+            # 等级没变也把原因带上：本来就要问人的工具（save_life_story），问的时候得说清
+            # 这次具体是什么（2026-11-28）
+            if level != meta.permission or why:
                 update["summary"] = f"{why}（{meta.summary}）"
         return meta.model_copy(update=update) if update else meta
 

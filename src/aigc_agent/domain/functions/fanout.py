@@ -12,6 +12,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from ...capabilities.memory.profile import taste_note
 from ...capabilities.subagents import SubAgentDef, SubAgentRunner
 from ...harness.tools.provider import (
     PermissionLevel,
@@ -51,6 +52,7 @@ class FanOutFunctions:
     name = "fanout"
     namespaced = False
     disclosure = "full"
+    taste_source: Any = None  # 用户口味：并入共享 context，各候选都看得到（app 装配时接上）
 
     def __init__(self, runner: SubAgentRunner, assets: AssetStore) -> None:
         self.runner = runner
@@ -132,6 +134,7 @@ class FanOutFunctions:
             self.assets.get(parent_id)  # 不存在就在这里报，不要打完一批才发现血缘挂不上
 
         tasks = [f"{task.strip()}\n\n本版角度：{a}" for a in angles]
+        context = (context or "") + taste_note(self.taste_source)
         summary = await self.runner.run_many(
             CANDIDATE_DEF, tasks, context=context, concurrency=max(1, int(concurrency or 4))
         )

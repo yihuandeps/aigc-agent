@@ -29,12 +29,28 @@ from rich.table import Table  # noqa: E402
 from rich.text import Text  # noqa: E402
 
 from ...app import PROJECT_ROOT, Agent, load_dotenv  # noqa: E402
+from ...capabilities.memory.experience import (  # noqa: E402
+    LESSON,
+    REF,
+    STORY,
+    list_kind,
+    render_lesson,
+    render_reference,
+    render_story,
+)
+from ...capabilities.memory.profile import (  # noqa: E402
+    FACETS,
+    build_profile,
+    normalize_facet,
+    set_facet_enabled,
+)
 from ...domain.aspect import (  # noqa: E402
     VIDEO_ASPECTS,
     aspect_label,
     parse_aspect,
     supported_aspects,
 )
+from ...domain.functions.creative import FEED_PREFIXES, feed_instruction  # noqa: E402
 from ...domain.lines import get_line, is_off, parse_line  # noqa: E402
 from ...domain.lines import menu as lines_menu  # noqa: E402
 from ...domain.media.naming import apply_renames, plan_renames, write_manifest  # noqa: E402
@@ -468,6 +484,87 @@ async def _remember(agent: Agent, arg: str) -> None:
         f"[green]记住了（{where}，每轮都会带上）[/]：{escape(m.content)}"
         f" [dim]{m.id}；不要了用 /forget {m.id}[/]"
     )
+    # 说的是口味（喜欢 / 讨厌 / 偏好……）：同时记进口味画像，人亲口说的一次就生效
+    if any(w in arg for w in _TASTE_WORDS):
+        neg = any(w in arg for w in ("讨厌", "不喜欢", "不爱", "别", "不要"))
+        t = mem.record_taste(
+            normalize_facet(arg), arg, polarity="negative" if neg else "positive",
+            quote=arg[:60], stated=True,
+        )
+        if t is not None:
+            console.print(f"[dim]也记进了你的口味（{escape(t.facet)}），/口味 查看[/]")
+
+
+_TASTE_WORDS = ("喜欢", "偏好", "讨厌", "爱看", "偏爱", "口味", "风格")
+
+
+async def _taste(agent: Agent, arg: str) -> None:
+    """/口味：看画像；/口味 关 维度 / /口味 开 维度：该维度停用 / 恢复自动学习。"""
+    store = agent.memories
+    if store is None:
+        console.print("[dim]没有装配记忆库[/]")
+        return
+    parts = arg.split()
+    if len(parts) == 2 and parts[0] in ("关", "off", "开", "on"):
+        facet = set_facet_enabled(store, parts[1], enabled=parts[0] in ("开", "on"))
+        state = "恢复自动学习" if parts[0] in ("开", "on") else "不再自动学（你亲口说的照常生效）"
+        console.print(f"[green]「{escape(facet)}」维度{state}[/]")
+        return
+    if arg:
+        console.print(
+            f"[dim]用法：/口味 · /口味 关 维度 · /口味 开 维度（维度：{'、'.join(FACETS)}）[/]"
+        )
+        return
+    console.print(Panel(Text(build_profile(store).render()), title="你的口味",
+                        border_style="magenta"))
+    console.print(
+        "[dim]删除某条：/忘掉 记忆id · 推测的口味要在不同项目或不同天里出现 3 次才生效[/]"
+    )
+
+
+def _aesthetic(agent: Agent) -> None:
+    """/审美：投喂过的作品 + 从中形成的口味。"""
+    store = agent.memories
+    if store is None:
+        console.print("[dim]没有装配记忆库[/]")
+        return
+    refs = list_kind(store, REF)
+    if not refs:
+        console.print(
+            "[dim]还没有投喂过作品。/投喂 链接、本地视频或图片、片名、一段文字都可以，"
+            "顺手说一句喜欢哪里学得更准。[/]"
+        )
+        return
+    liked = sum(1 for m in refs if m.usage != "disliked")
+    body = "\n".join(render_reference(m) for m in refs[:30])
+    profile = build_profile(store)
+    from_refs = [m for m in profile.active + profile.watching
+                 if any(e.startswith("ref:") for e in m.evidence)]
+    if from_refs:
+        body += "\n\n从这些作品里学到的做法：\n" + "\n".join(
+            f"- [{m.facet}] {m.content}（{'已生效' if m in profile.active else '观察中'}，"
+            f"{sum(1 for e in m.evidence if e.startswith('ref:'))} 部作品）"
+            for m in from_refs[:15]
+        )
+    console.print(Panel(Text(body), title=f"审美样本（喜欢 {liked} · 不喜欢 {len(refs) - liked}）",
+                        border_style="magenta"))
+    console.print("[dim]删除某条：/忘掉 记忆id · 同一种做法在 3 部作品里出现就会成为你的口味[/]")
+
+
+def _list_kind(agent: Agent, kind: str, title: str, empty: str) -> None:
+    """/经历、/心得：列出来，删除走 /忘掉。"""
+    store = agent.memories
+    if store is None:
+        console.print("[dim]没有装配记忆库[/]")
+        return
+    items = list_kind(store, kind)
+    if not items:
+        console.print(f"[dim]{empty}[/]")
+        return
+    render = render_story if kind == STORY else render_lesson
+    body = "\n".join(render(m) for m in items[:30])
+    console.print(Panel(Text(body), title=f"{title}（{len(items)} 条）", border_style="magenta"))
+    console.print("[dim]删除某条：/忘掉 记忆id[/]")
 
 
 async def _forget(agent: Agent, hub: InputHub, arg: str) -> None:
@@ -989,6 +1086,13 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
             return await _ask_permission(meta, args, hub)
 
     agent = Agent.create(asker=_asker, role=role, session_id=session)
+    if agent.mem_agent is not None:
+        # 某条口味第一次生效：提示一行，透明可撤（2026-11-28）
+        agent.mem_agent.on_taste_active = lambda m: console.print(
+            f"[magenta]已记下你的口味[/]：{escape(m.content)}"
+            f"[dim]（{escape(m.facet)} · {len(m.evidence)} 次依据）"
+            f" · /口味 查看，/忘掉 {m.id} 删除[/]"
+        )
 
     async def _budget_asker(reason: str) -> float | None:
         # 金额护栏：问一次追加多少，人点头就抬上限继续。auto 模式下也问 —— 钱是最后一道闸。
@@ -1152,6 +1256,21 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
                         + "[dim]　/help 看全部命令[/]"
                     )
                     continue
+                if text.split(" ", 1)[0] in FEED_PREFIXES:
+                    # 审美投喂（2026-11-28）：改写成一句指令交给模型 —— 看片 / 读文、拆解、
+                    # save_aesthetic_ref 存样本，喜欢的做法按维度记成口味
+                    arg = text.split(" ", 1)[1].strip() if " " in text else ""
+                    if not arg:
+                        console.print(
+                            "[dim]用法：/投喂 链接、本地路径、片名或一段文字，"
+                            "后面可以跟一句喜欢哪里。"
+                            "例：/投喂 E:\\片段\\a.mp4 喜欢它的冷色调和长镜头[/]"
+                        )
+                        continue
+                    text = feed_instruction(arg)
+                if text in ("/aesthetic", "/审美"):
+                    _aesthetic(agent)
+                    continue
                 if text.lower().startswith(("/now ", "/插队 ")):
                     # 空闲时没有队列可插：把 /now 去掉当普通一句话发（之前原样连 /now 发给模型）
                     text = text.split(" ", 1)[1].strip()
@@ -1250,6 +1369,17 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
                     continue
                 if text in ("/forget", "/忘掉") or text.startswith(("/forget ", "/忘掉 ")):
                     await _forget(agent, hub, text.split(" ", 1)[1].strip() if " " in text else "")
+                    continue
+                if text in ("/taste", "/口味") or text.startswith(("/taste ", "/口味 ")):
+                    await _taste(agent, text.split(" ", 1)[1].strip() if " " in text else "")
+                    continue
+                if text in ("/stories", "/经历"):
+                    _list_kind(agent, STORY, "你讲过的经历",
+                               "还没有存经历。聊创意时讲讲你的事，同意后会记下来。")
+                    continue
+                if text in ("/lessons", "/心得"):
+                    _list_kind(agent, LESSON, "创作心得",
+                               "还没有心得：人审时带上理由（为什么采纳 / 打回），会慢慢积累。")
                     continue
                 if text == "/skills":
                     if agent.allocator is None:
