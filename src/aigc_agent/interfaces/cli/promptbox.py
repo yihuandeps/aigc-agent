@@ -34,6 +34,11 @@ COMMANDS: tuple[tuple[str, str], ...] = (
     ("/remember", "记住一条规则（这个项目每轮都带上）：/remember 开头别写成硬广 · "
                   "/remember 全局 … 所有项目 · /remember mem_xxx 认领旧记忆"),
     ("/forget", "作废记忆：/forget 关键词 或 /forget mem_xxx（先列出来，你确认了才作废）"),
+    ("/taste", "你的口味画像：已生效 / 观察中，带依据；/taste 关 结局 让某维度不再自动学"),
+    ("/stories", "你讲过、同意保存的经历（聊创意时会用到）"),
+    ("/lessons", "agent 从人审和数据里总结的创作心得"),
+    ("/feed", "投喂看过的作品养审美：/feed 链接 / 本地视频或图片 / 片名 / 一段文字 [喜欢哪里]"),
+    ("/aesthetic", "投喂过的作品，以及从中学到的做法"),
     ("/out", "改产物目录：/out E:\\西游记"),
     ("/type", "选产线：短剧 / 抖音短视频 / 广告 / 设计 / 电商；/type off 不限定"),
     ("/line", "同 /type"),
@@ -59,6 +64,8 @@ ALIASES: dict[str, str] = {
     "/停": "/stop", "/暂停": "/stop", "/停止": "/stop", "/重试": "/retry", "/继续跑": "/retry",
     "/插队": "/now", "/集长": "/length", "/比例": "/ratio", "/画幅": "/ratio",
     "/记住": "/remember", "/忘掉": "/forget", "/镜头": "/cut",
+    "/口味": "/taste", "/经历": "/stories", "/心得": "/lessons",
+    "/投喂": "/feed", "/审美": "/aesthetic",
 }
 
 

@@ -83,6 +83,20 @@ class Memory(BaseModel):
     last_hit_at: float | None = None
     hit_count: int = 0
 
+    # ---- 用户画像与阅历（2026-11-28）。旧文件没有这些字段，默认值即「普通记忆」----
+    # kind：""=普通记忆（约束/偏好/选题/实体）；taste=口味画像；taste_off=某维度停用自动口味；
+    #       story=用户自己的经历；lesson=agent 的创作心得；ref=用户投喂的审美样本（看过的作品）。
+    # 非空 kind 不进简报的必须/避雷区、不进每轮关键词召回 —— 口味走单独的 pin，
+    # 经历和心得只在聊创意时由 creative_context 取（经历是隐私，不随便往上下文里塞）
+    kind: str = ""
+    facet: str = ""  # 口味维度（结局、节奏……）或经历所属的人生阶段
+    evidence: list[str] = Field(default_factory=list)  # 支持这条的依据（origin_ref）
+    counter: list[str] = Field(default_factory=list)  # 反对这条的依据
+    sessions: list[str] = Field(default_factory=list)  # 依据来自哪些会话/项目（去重）
+    usage: str = ""  # 经历的使用级别：direct / inspire / private
+    detail: str = ""  # 长内容（审美样本的拆解）。content 仍只放一句话，召回和列表用它
+    updated_at: float | None = None  # 最近一次新依据的时间（衰减按它算）
+
     @property
     def alive(self) -> bool:
         if self.superseded_by:
@@ -307,10 +321,18 @@ class MemoryStore:
         return [t for t in self._index if any(g in t for g in grams)]
 
     def recall(
-        self, terms: list[str], limit: int = 5, project_id: str = "", touch: bool = True
+        self,
+        terms: list[str],
+        limit: int = 5,
+        project_id: str = "",
+        touch: bool = True,
+        kinds: tuple[str, ...] = ("",),
     ) -> list[Memory]:
         """关键词召回。按 权重 × 命中数 × 时间新近 排序。touch=False：只查，不计命中
-        （简报的主题预筛每轮拉 50 条，不是真正注入上下文的，之前也算命中、每轮落盘 50 次）。"""
+        （简报的主题预筛每轮拉 50 条，不是真正注入上下文的，之前也算命中、每轮落盘 50 次）。
+
+        kinds：只召回这些 kind 的记忆。默认只要普通记忆 —— 口味、经历、心得各有专门的入口，
+        混进每轮召回会把用户的私人经历塞进无关的上下文。"""
         hits: dict[str, int] = defaultdict(int)
         for t in terms:
             for mid in self._index.get(t, ()):
@@ -323,6 +345,8 @@ class MemoryStore:
             # 有项目上下文：只召回本项目 + 账号层，没有项目键的旧记忆隔离（2026-09-26：之前
             # 放行，蜘蛛精剧的规则在《不渡》里照样召回）
             if not m.alive or (project_id and not in_scope(m, project_id)):
+                continue
+            if m.kind not in kinds:
                 continue
             recency = 1.0 / (1.0 + (now - m.created_at) / 86400)
             scored.append((m.weight * n * (0.5 + 0.5 * recency), m))

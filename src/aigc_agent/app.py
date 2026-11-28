@@ -15,6 +15,8 @@ from typing import Any
 
 from .capabilities.capability_budget import BudgetConfig, CapabilityAllocator
 from .capabilities.memory.agent import MemoryAgent
+from .capabilities.memory.learner import TasteRecorder
+from .capabilities.memory.profile import build_profile, taste_block, taste_note
 from .capabilities.memory.recorder import RejectionRecorder
 from .capabilities.memory.session import SessionLock, open_session
 from .capabilities.memory.store import MemoryStore
@@ -33,6 +35,7 @@ from .domain.functions.analytics import AnalyticsFunctions
 from .domain.functions.audio import AudioFunctions
 from .domain.functions.compliance import ComplianceFunctions
 from .domain.functions.content import ContentFunctions
+from .domain.functions.creative import CreativeFunctions
 from .domain.functions.distribution import DistributionFunctions
 from .domain.functions.douyin import DouyinFunctions
 from .domain.functions.drama import DramaFunctions
@@ -84,6 +87,7 @@ from .harness.tools.registry import ToolRegistry
 
 ROLLBACK_PIN = "rollback"
 BRIEF_PIN = "memory_brief"
+TASTE_PIN = "user_taste"  # 用户口味画像（已生效的那些，默认倾向）
 ASPECT_PIN = "project_aspect"  # 项目画幅（/ratio 设过才 pin）
 PIPELINE_PIN = "pipeline_notices"  # 按集流水等人处理的事（停点 / 失败 / 额度刹车）
 MATERIAL_SEARCH_TOOL = "material_lib__search_materials"
@@ -376,7 +380,8 @@ class Agent:
         # M10：子代理运行器。M8.2 的完整模式是它的第一个用例；
         # fan_out_candidates 用它并行出候选（P5）
         subagents = SubAgentRunner(gateway, registry, bus, guard=guard)
-        registry.register(FanOutFunctions(subagents, assets))
+        fanout_fns = FanOutFunctions(subagents, assets)
+        registry.register(fanout_fns)
         # 逐集写剧本的子代理：写作从主循环搬出来，主 Agent 只收 id 和结尾钩子
         episode_fns = EpisodeFunctions(subagents, assets, bus, fmt=episode_fmt)
         registry.register(episode_fns)
@@ -386,10 +391,22 @@ class Agent:
         # 库里 48 条记忆全是全局的，蜘蛛精剧那句「控制在十二集」对所有剧都生效
         mem_agent = MemoryAgent(gateway, memories, project_id=project, runner=subagents)
         # 逐集写作的子代理也要守 Memory Brief（打回理由之前对它写的剧本不生效）
-        episode_fns.brief_source = lambda topic: mem_agent.brief(topic=topic).pin_text()
+        # 用户口味（2026-11-28）也一并带上：默认倾向，不是硬约束
+        episode_fns.brief_source = lambda topic: (
+            mem_agent.brief(topic=topic).pin_text() + taste_note(lambda: taste_block(memories))
+        )
         # 打回理由自动落库（M8），同样按项目
         recorder = RejectionRecorder(memories, project_id=project)
         recorder.attach(bus)
+        # 持续学习（2026-11-28）：人审带理由的决定 → 口味信号 + 创作心得（异步，不挡人审）
+        TasteRecorder(mem_agent).attach(bus)
+        # 写剧本 / 扩写 / 短视频简报 / 多版本候选都带上用户口味
+        taste_src = lambda: taste_block(memories)  # noqa: E731
+        drama.taste_source = taste_src
+        short_video.taste_source = taste_src
+        fanout_fns.taste_source = taste_src
+        # 聊创意的三个工具：creative_context / record_taste / save_life_story
+        registry.register(CreativeFunctions(memories, mem_agent, skills))
 
         # 滑窗淘汰的轮次转成长期记忆。不挂这个钩子的话，
         # 超出 10 轮的对话就是**直接丢弃** —— 长期记忆永远写不进去。
@@ -776,6 +793,13 @@ class Agent:
                 self.memory.pin(BRIEF_PIN, text, position="pre_input")
             else:
                 self.memory.unpin(BRIEF_PIN)
+        # 2b. 用户口味（2026-11-28）：已生效的才 pin，明确是默认倾向，不和简报的硬约束混在一起
+        if self.memories is not None:
+            taste = build_profile(self.memories).pin_text()
+            if taste:
+                self.memory.pin(TASTE_PIN, taste, position="pre_input")
+            else:
+                self.memory.unpin(TASTE_PIN)
         # 3. 短剧项目卡：剧名/集数/写到哪/各产物最新 id，从资产库算出来，
         #    约 500 token。关键词记忆对「继续」这种输入召不回任何东西，
         #    这些结构化事实直接摆在眼前才可靠。

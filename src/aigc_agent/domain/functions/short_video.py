@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ...capabilities.memory.profile import taste_note
 from ...harness.events.bus import EventBus, EventType
 from ...harness.model.media import MediaKind
 from ...harness.tools.provider import (
@@ -68,6 +69,7 @@ class ShortVideoFunctions:
     name = "short_video"
     namespaced = False
     disclosure = "full"
+    taste_source: Any = None  # 用户口味，简报 prompt 末尾带上（app 装配时接上）
 
     def __init__(
         self,
@@ -576,7 +578,7 @@ class ShortVideoFunctions:
             script_hint=str(recipe.voiceover.get("script_hint") or ""),
             voiceover=voiceover,
             shot_seconds=recipe.cut_max or 3.0,
-        )
+        ) + taste_note(self.taste_source)
         try:
             resp = await self.gateway.chat(PLANNER_ROLE, [{"role": "user", "content": prompt}])
         except KeyError:

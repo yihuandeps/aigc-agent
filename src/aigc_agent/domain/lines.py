@@ -37,6 +37,7 @@ _DRAMA_GUIDE = (
     "→ drama_render_assets 渲参考图（自动做面容审查）→ drama_render_shots 渲视频。\n"
     "方法论：drama-script（创作）+ seedance-prompting（提示词写法，拉 04-叙事与表演）；"
     "恐怖悬疑、反转喜剧、动作打戏等题材的写法与锚点案例按需加载 goodcase-video-library。\n"
+    "聊点子先 creative_context；人物立不住、细节发假时读 life-experience-library。\n"
     "用户自己的角色图：drama_use_local_ref 放进参考图包。"
     "镜头只能走 drama_render_shots，不要用 gen_video 补。"
 )
@@ -48,6 +49,7 @@ _DOUYIN_GUIDE = (
     "→ request_materials 问实拍素材（或 stock_media_search 联网找）→ short_video_produce 出片。\n"
     "方法论：douyin-short；写镜头提示词拉 seedance-prompting 的 02-真实感与UGC；"
     "宠物、美食ASMR、POV/Vlog、旅行、DV怀旧等题材写法按需加载 goodcase-video-library。\n"
+    "聊选题先 creative_context；要真实感细节读 life-experience-library。\n"
     "商品种草、探店/Vlog、钩子、分镜或素材复盘按需加载 short-commerce-library；"
     "已有商品资料或脚本时按其来源制作简报，不强制找热点。\n"
     "风格是用户确认的，不替他选。"
@@ -135,6 +137,8 @@ _BY_KEY = {ln.key: ln for ln in LINES}
 # 合规、方法论、元工具
 _COMMON_PROVIDERS = (
     "builtin", "meta", "skill", "content", "files", "retrieval", "vision", "compliance",
+    # 聊创意 / 记口味 / 存经历 / 审美投喂：哪条产线都要懂用户（2026-11-28）
+    "creative",
 )
 _LINE_PROVIDERS: dict[str, tuple[str, ...]] = {
     # 短剧线：生图、生视频、拼接都由 drama_* 工具在内部调，模型用不着直接拿 gen_video 这些（短剧

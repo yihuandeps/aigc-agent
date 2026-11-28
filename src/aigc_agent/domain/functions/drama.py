@@ -26,6 +26,7 @@ from typing import Any
 
 import httpx2 as httpx
 
+from ...capabilities.memory.profile import taste_note
 from ...envdetect import workspace_root
 from ...harness.events.bus import EventBus, EventType
 from ...harness.model.media import MediaKind, default_proxy
@@ -207,6 +208,8 @@ class DramaFunctions:
     name = "drama"
     namespaced = False
     disclosure = "full"
+    # 用户口味（profile.taste_block）；app 装配时接上。写剧本 / 扩写的 prompt 末尾带上它
+    taste_source: Any = None
 
     def __init__(
         self,
@@ -2785,7 +2788,8 @@ class DramaFunctions:
         if not idea.strip():
             return ToolResult(ok=False, error="idea 是空的")
         resp = await self._prose(
-            [{"role": "user", "content": write_prompt(idea, episodes, fmt=self.fmt)}]
+            [{"role": "user", "content": write_prompt(idea, episodes, fmt=self.fmt)
+                                          + taste_note(self.taste_source)}]
         )
         stop = _finish_problem(resp, "剧本")
         if stop:
@@ -2816,7 +2820,8 @@ class DramaFunctions:
         if not script.strip():
             return ToolResult(ok=False, error="没有剧本内容")
         resp = await self._prose(
-            [{"role": "user", "content": expand_prompt(script, note, fmt=self.fmt)}]
+            [{"role": "user", "content": expand_prompt(script, note, fmt=self.fmt)
+                                          + taste_note(self.taste_source)}]
         )
         stop = _finish_problem(resp, "扩写")
         if stop:

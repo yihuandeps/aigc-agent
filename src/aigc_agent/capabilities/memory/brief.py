@@ -157,7 +157,12 @@ def build_brief(
     避雷漏掉一条就是重犯一次。
     """
     now = time.time()
-    pool = [m for m in store.all() if in_scope(m, project_id) and not _stale(m, now)]
+    # 口味 / 经历 / 心得不进简报：口味有自己的软 pin（profile.py），不能因为是人说的「不要」
+    # 就落进避雷硬约束；经历和心得只在聊创意时取
+    pool = [
+        m for m in store.all()
+        if not m.kind and in_scope(m, project_id) and not _stale(m, now)
+    ]
     if not pool:
         return MemoryBrief()
 
