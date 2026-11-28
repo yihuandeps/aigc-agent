@@ -35,7 +35,8 @@ _DRAMA_GUIDE = (
     "流程：drama_intake 判断用户给的是什么 → 一句话想法先 drama_write 写成剧本（人确认）"
     "→ drama_storyboard 拆分镜 → drama_assets 拆资产库 → drama_shots 出视频提示词 "
     "→ drama_render_assets 渲参考图（自动做面容审查）→ drama_render_shots 渲视频。\n"
-    "方法论：drama-script（创作）+ seedance-prompting（提示词写法，拉 04-叙事与表演）。\n"
+    "方法论：drama-script（创作）+ seedance-prompting（提示词写法，拉 04-叙事与表演）；"
+    "恐怖悬疑、反转喜剧、动作打戏等题材的写法与锚点案例按需加载 goodcase-video-library。\n"
     "用户自己的角色图：drama_use_local_ref 放进参考图包。"
     "镜头只能走 drama_render_shots，不要用 gen_video 补。"
 )
@@ -45,7 +46,8 @@ _DOUYIN_GUIDE = (
     "→ 抓热点：有关键词先 douyin_hot_list(keyword=…) / xhs_collect(keyword=…)"
     "（douyin_hot_rpa 只有全站热榜，带 keyword 只做筛选）→ short_video_brief 归纳成简报 "
     "→ request_materials 问实拍素材（或 stock_media_search 联网找）→ short_video_produce 出片。\n"
-    "方法论：douyin-short；写镜头提示词拉 seedance-prompting 的 02-真实感与UGC。\n"
+    "方法论：douyin-short；写镜头提示词拉 seedance-prompting 的 02-真实感与UGC；"
+    "宠物、美食ASMR、POV/Vlog、旅行、DV怀旧等题材写法按需加载 goodcase-video-library。\n"
     "商品种草、探店/Vlog、钩子、分镜或素材复盘按需加载 short-commerce-library；"
     "已有商品资料或脚本时按其来源制作简报，不强制找热点。\n"
     "风格是用户确认的，不替他选。"
@@ -60,7 +62,8 @@ _AD_GUIDE = (
     "上屏文字（slogan / 卖点 / 片尾字卡）不让生成模型画：图片用 make_poster 叠，"
     "视频成片用 overlay_text 叠（end_card 叠在英雄帧上），改字免费。\n"
     "方法论：seedance-prompting 的 03-商业与产品（含 UGC 口播测评带货）；"
-    "配方在 config/recipes。创意、品类视觉和多版本素材按需加载 short-commerce-library。"
+    "配方在 config/recipes。创意、品类视觉和多版本素材按需加载 short-commerce-library；"
+    "产品广告镜头的题材案例见 goodcase-video-library。"
     "投放级成片出来必须给用户审。"
 )
 

@@ -1,0 +1,1533 @@
+{
+  "schema_version": 1,
+  "imported_on": "2026-11-28",
+  "upstream": "https://github.com/LearnPrompt/goodcase",
+  "upstream_path": "skills/generated",
+  "upstream_commit": "e391555328a8b65b4ad15ec52fab73516f9a0492",
+  "license": "MIT（LICENSE 原样保存在 references/source/LICENSE）",
+  "selection": "上游 skills/generated 中 description 为 AI video prompt 的全部目录；图像与网页类未导入",
+  "source_skill_count": 72,
+  "source_file_count": 145,
+  "note": "原文逐字节保存，未改写；只由 goodcase-video-library 主技能按需读取，不自动注册为技能。",
+  "skills": [
+    {
+      "directory": "3d-cartoon-character-short",
+      "title": "3D cartoon character short",
+      "category": "3d-cartoon-character-short",
+      "variant": "category",
+      "case_count": 32,
+      "creator_count": 20,
+      "reference": "source/3d-cartoon-character-short/SKILL",
+      "evidence": "source/3d-cartoon-character-short/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "3d-cartoon-character-short-by-18gc2qf",
+      "title": "Zarnab_with_Ai · 3D cartoon character short",
+      "category": "3d-cartoon-character-short",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/3d-cartoon-character-short-by-18gc2qf/SKILL",
+      "evidence": "source/3d-cartoon-character-short-by-18gc2qf/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography",
+      "title": "Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "category",
+      "case_count": 110,
+      "creator_count": 68,
+      "reference": "source/action-continuity-choreography/SKILL",
+      "evidence": "source/action-continuity-choreography/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-15zo1bq",
+      "title": "itxabdullaa · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-15zo1bq/SKILL",
+      "evidence": "source/action-continuity-choreography-by-15zo1bq/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-18paelt",
+      "title": "itsSaira_1 · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-18paelt/SKILL",
+      "evidence": "source/action-continuity-choreography-by-18paelt/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-1ktgmlf",
+      "title": "AIwithSynthia · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-1ktgmlf/SKILL",
+      "evidence": "source/action-continuity-choreography-by-1ktgmlf/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-1lcb8j2",
+      "title": "haruuraeadss · Theatrical Cel-Shaded Fantasy",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-1lcb8j2/SKILL",
+      "evidence": "source/action-continuity-choreography-by-1lcb8j2/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-1picsey",
+      "title": "Aiwithmaha · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-1picsey/SKILL",
+      "evidence": "source/action-continuity-choreography-by-1picsey/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-1wr1qau",
+      "title": "Just_sharon7 · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-1wr1qau/SKILL",
+      "evidence": "source/action-continuity-choreography-by-1wr1qau/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-cle9yv",
+      "title": "Xaroon_x · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-cle9yv/SKILL",
+      "evidence": "source/action-continuity-choreography-by-cle9yv/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-d5g808",
+      "title": "itxsarmadd · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-d5g808/SKILL",
+      "evidence": "source/action-continuity-choreography-by-d5g808/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "action-continuity-choreography-by-wat8s8",
+      "title": "AIwithkhan · Action continuity choreography",
+      "category": "action-continuity-choreography",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/action-continuity-choreography-by-wat8s8/SKILL",
+      "evidence": "source/action-continuity-choreography-by-wat8s8/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "animation-style-consistency",
+      "title": "Animation style and character consistency",
+      "category": "animation-style-consistency",
+      "variant": "category",
+      "case_count": 63,
+      "creator_count": 50,
+      "reference": "source/animation-style-consistency/SKILL",
+      "evidence": "source/animation-style-consistency/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "animation-style-consistency-by-1diwzmp",
+      "title": "noorwithwifi · Ghibli ASMR Whimsy",
+      "category": "animation-style-consistency",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/animation-style-consistency-by-1diwzmp/SKILL",
+      "evidence": "source/animation-style-consistency-by-1diwzmp/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "animation-style-consistency-by-1lqimyw",
+      "title": "yourPlugAI · Animation style and character consistency",
+      "category": "animation-style-consistency",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/animation-style-consistency-by-1lqimyw/SKILL",
+      "evidence": "source/animation-style-consistency-by-1lqimyw/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "cinematic-drama-scene",
+      "title": "Cinematic drama scene",
+      "category": "cinematic-drama-scene",
+      "variant": "category",
+      "case_count": 18,
+      "creator_count": 16,
+      "reference": "source/cinematic-drama-scene/SKILL",
+      "evidence": "source/cinematic-drama-scene/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "code-rendered-explainer-video",
+      "title": "Code-rendered explainer video",
+      "category": "code-rendered-explainer-video",
+      "variant": "category",
+      "case_count": 6,
+      "creator_count": 6,
+      "reference": "source/code-rendered-explainer-video/SKILL",
+      "evidence": "source/code-rendered-explainer-video/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle",
+      "title": "Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "category",
+      "case_count": 118,
+      "creator_count": 80,
+      "reference": "source/epic-fantasy-scifi-spectacle/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-18paelt",
+      "title": "itsSaira_1 · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-18paelt/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-18paelt/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-1g5goov",
+      "title": "AvelyrahnAI · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-1g5goov/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-1g5goov/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-1napzjr",
+      "title": "laviniavelle · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-1napzjr/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-1napzjr/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-1picsey",
+      "title": "Aiwithmaha · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-1picsey/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-1picsey/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-1r2e570",
+      "title": "Zyrellix · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-1r2e570/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-1r2e570/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-1sduwzc",
+      "title": "Strength04_X · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-1sduwzc/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-1sduwzc/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-6moylp",
+      "title": "techhalla · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-6moylp/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-6moylp/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-cle9yv",
+      "title": "Xaroon_x · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-cle9yv/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-cle9yv/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-ha1tt9",
+      "title": "ZaraIrahh · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-ha1tt9/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-ha1tt9/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "epic-fantasy-scifi-spectacle-by-uaxh44",
+      "title": "CharaspowerAI · Epic fantasy and sci-fi spectacle",
+      "category": "epic-fantasy-scifi-spectacle",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/epic-fantasy-scifi-spectacle-by-uaxh44/SKILL",
+      "evidence": "source/epic-fantasy-scifi-spectacle-by-uaxh44/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "fashion-lookbook-portrait",
+      "title": "Fashion lookbook and portrait film",
+      "category": "fashion-lookbook-portrait",
+      "variant": "category",
+      "case_count": 48,
+      "creator_count": 37,
+      "reference": "source/fashion-lookbook-portrait/SKILL",
+      "evidence": "source/fashion-lookbook-portrait/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "food-asmr",
+      "title": "Food close-ups and eating ASMR",
+      "category": "food-asmr",
+      "variant": "category",
+      "case_count": 37,
+      "creator_count": 29,
+      "reference": "source/food-asmr/SKILL",
+      "evidence": "source/food-asmr/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "game-ui-livestream",
+      "title": "Gameplay capture with HUD and stream overlay",
+      "category": "game-ui-livestream",
+      "variant": "category",
+      "case_count": 9,
+      "creator_count": 9,
+      "reference": "source/game-ui-livestream/SKILL",
+      "evidence": "source/game-ui-livestream/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "horror-suspense-short",
+      "title": "Horror and suspense short",
+      "category": "horror-suspense-short",
+      "variant": "category",
+      "case_count": 47,
+      "creator_count": 25,
+      "reference": "source/horror-suspense-short/SKILL",
+      "evidence": "source/horror-suspense-short/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "horror-suspense-short-by-1jqwyww",
+      "title": "doctorwasif · Horror and suspense short",
+      "category": "horror-suspense-short",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/horror-suspense-short-by-1jqwyww/SKILL",
+      "evidence": "source/horror-suspense-short-by-1jqwyww/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "horror-suspense-short-by-1ktgmlf",
+      "title": "AIwithSynthia · Horror and suspense short",
+      "category": "horror-suspense-short",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/horror-suspense-short-by-1ktgmlf/SKILL",
+      "evidence": "source/horror-suspense-short-by-1ktgmlf/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "horror-suspense-short-by-43hd7f",
+      "title": "auqibhabib · Horror and suspense short",
+      "category": "horror-suspense-short",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/horror-suspense-short-by-43hd7f/SKILL",
+      "evidence": "source/horror-suspense-short-by-43hd7f/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pets-and-animals-lead",
+      "title": "Pets and animals as the lead",
+      "category": "pets-and-animals-lead",
+      "variant": "category",
+      "case_count": 72,
+      "creator_count": 38,
+      "reference": "source/pets-and-animals-lead/SKILL",
+      "evidence": "source/pets-and-animals-lead/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pets-and-animals-lead-by-18gc2qf",
+      "title": "Zarnab_with_Ai · Pets and animals as the lead",
+      "category": "pets-and-animals-lead",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pets-and-animals-lead-by-18gc2qf/SKILL",
+      "evidence": "source/pets-and-animals-lead-by-18gc2qf/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pets-and-animals-lead-by-1tmw5t",
+      "title": "ayzalnooor24521 · Pets and animals as the lead",
+      "category": "pets-and-animals-lead",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pets-and-animals-lead-by-1tmw5t/SKILL",
+      "evidence": "source/pets-and-animals-lead-by-1tmw5t/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence",
+      "title": "POV and vlog presence",
+      "category": "pov-vlog-presence",
+      "variant": "category",
+      "case_count": 107,
+      "creator_count": 57,
+      "reference": "source/pov-vlog-presence/SKILL",
+      "evidence": "source/pov-vlog-presence/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-1d090cw",
+      "title": "johnAGI168 · Beat-Synced Fitness Ad",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-1d090cw/SKILL",
+      "evidence": "source/pov-vlog-presence-by-1d090cw/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-1en62on",
+      "title": "Ciri_ai · POV and vlog presence",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-1en62on/SKILL",
+      "evidence": "source/pov-vlog-presence-by-1en62on/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-1jqwyww",
+      "title": "doctorwasif · Phone Snapshot Gym Comedy",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-1jqwyww/SKILL",
+      "evidence": "source/pov-vlog-presence-by-1jqwyww/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-1sduwzc",
+      "title": "Strength04_X · Live News Broadcast",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-1sduwzc/SKILL",
+      "evidence": "source/pov-vlog-presence-by-1sduwzc/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-1wr1qau",
+      "title": "Just_sharon7 · POV and vlog presence",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-1wr1qau/SKILL",
+      "evidence": "source/pov-vlog-presence-by-1wr1qau/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-1yyrk1e",
+      "title": "ElsaSofia__AI · Multi-Ref Long Sequence",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-1yyrk1e/SKILL",
+      "evidence": "source/pov-vlog-presence-by-1yyrk1e/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-2zdsi5",
+      "title": "oggii_0 · POV and vlog presence",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-2zdsi5/SKILL",
+      "evidence": "source/pov-vlog-presence-by-2zdsi5/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-e2fac1",
+      "title": "saniaspeaks_ · DV Tape Korean Idol",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-e2fac1/SKILL",
+      "evidence": "source/pov-vlog-presence-by-e2fac1/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-ewg9kn",
+      "title": "nawalsehar · POV and vlog presence",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-ewg9kn/SKILL",
+      "evidence": "source/pov-vlog-presence-by-ewg9kn/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-ha1tt9",
+      "title": "ZaraIrahh · Selfie-Only Day-in-Life",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-ha1tt9/SKILL",
+      "evidence": "source/pov-vlog-presence-by-ha1tt9/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-v2wqfs",
+      "title": "Goodmanprotocol · POV and vlog presence",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-v2wqfs/SKILL",
+      "evidence": "source/pov-vlog-presence-by-v2wqfs/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "pov-vlog-presence-by-yai6a9",
+      "title": "YourAlphaMom · POV and vlog presence",
+      "category": "pov-vlog-presence",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/pov-vlog-presence-by-yai6a9/SKILL",
+      "evidence": "source/pov-vlog-presence-by-yai6a9/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "process-transformation-story",
+      "title": "Process and transformation story",
+      "category": "process-transformation-story",
+      "variant": "category",
+      "case_count": 41,
+      "creator_count": 37,
+      "reference": "source/process-transformation-story/SKILL",
+      "evidence": "source/process-transformation-story/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "product-ad-shot-design",
+      "title": "Product ad shot design",
+      "category": "product-ad-shot-design",
+      "variant": "category",
+      "case_count": 71,
+      "creator_count": 46,
+      "reference": "source/product-ad-shot-design/SKILL",
+      "evidence": "source/product-ad-shot-design/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "product-ad-shot-design-by-1napzjr",
+      "title": "laviniavelle · Pixar Glass-Skin Beauty",
+      "category": "product-ad-shot-design",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/product-ad-shot-design-by-1napzjr/SKILL",
+      "evidence": "source/product-ad-shot-design-by-1napzjr/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "product-ad-shot-design-by-1oyim0r",
+      "title": "noorlewisx · Product ad shot design",
+      "category": "product-ad-shot-design",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/product-ad-shot-design-by-1oyim0r/SKILL",
+      "evidence": "source/product-ad-shot-design-by-1oyim0r/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "retro-dv-home-video",
+      "title": "Early-2000s DV home video",
+      "category": "retro-dv-home-video",
+      "variant": "category",
+      "case_count": 48,
+      "creator_count": 34,
+      "reference": "source/retro-dv-home-video/SKILL",
+      "evidence": "source/retro-dv-home-video/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "retro-dv-home-video-by-2zdsi5",
+      "title": "oggii_0 · Early-2000s DV home video",
+      "category": "retro-dv-home-video",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/retro-dv-home-video-by-2zdsi5/SKILL",
+      "evidence": "source/retro-dv-home-video-by-2zdsi5/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "retro-dv-home-video-by-6moylp",
+      "title": "techhalla · Early-2000s DV home video",
+      "category": "retro-dv-home-video",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/retro-dv-home-video-by-6moylp/SKILL",
+      "evidence": "source/retro-dv-home-video-by-6moylp/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "retro-dv-home-video-by-wat8s8",
+      "title": "AIwithkhan · Early-2000s DV home video",
+      "category": "retro-dv-home-video",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/retro-dv-home-video-by-wat8s8/SKILL",
+      "evidence": "source/retro-dv-home-video-by-wat8s8/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "sports-extreme-stunts",
+      "title": "Sports and extreme stunts",
+      "category": "sports-extreme-stunts",
+      "variant": "category",
+      "case_count": 52,
+      "creator_count": 45,
+      "reference": "source/sports-extreme-stunts/SKILL",
+      "evidence": "source/sports-extreme-stunts/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "sports-extreme-stunts-by-1h6taec",
+      "title": "Viniai_ · Sports and extreme stunts",
+      "category": "sports-extreme-stunts",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/sports-extreme-stunts-by-1h6taec/SKILL",
+      "evidence": "source/sports-extreme-stunts-by-1h6taec/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "stage-dance-music-video",
+      "title": "Stage and dance music video",
+      "category": "stage-dance-music-video",
+      "variant": "category",
+      "case_count": 11,
+      "creator_count": 9,
+      "reference": "source/stage-dance-music-video/SKILL",
+      "evidence": "source/stage-dance-music-video/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "storyboard-grid-to-video",
+      "title": "Storyboard grid to video",
+      "category": "storyboard-grid-to-video",
+      "variant": "category",
+      "case_count": 9,
+      "creator_count": 8,
+      "reference": "source/storyboard-grid-to-video/SKILL",
+      "evidence": "source/storyboard-grid-to-video/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "travel-city-walk",
+      "title": "Cinematic travel montage",
+      "category": "travel-city-walk",
+      "variant": "category",
+      "case_count": 76,
+      "creator_count": 47,
+      "reference": "source/travel-city-walk/SKILL",
+      "evidence": "source/travel-city-walk/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "travel-city-walk-by-1oyim0r",
+      "title": "noorlewisx · Cinematic travel montage",
+      "category": "travel-city-walk",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/travel-city-walk-by-1oyim0r/SKILL",
+      "evidence": "source/travel-city-walk-by-1oyim0r/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "travel-city-walk-by-1r2e570",
+      "title": "Zyrellix · Cinematic travel montage",
+      "category": "travel-city-walk",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/travel-city-walk-by-1r2e570/SKILL",
+      "evidence": "source/travel-city-walk-by-1r2e570/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "travel-city-walk-by-1tmw5t",
+      "title": "ayzalnooor24521 · Cinematic travel montage",
+      "category": "travel-city-walk",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/travel-city-walk-by-1tmw5t/SKILL",
+      "evidence": "source/travel-city-walk-by-1tmw5t/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "travel-city-walk-by-1uczxsi",
+      "title": "CaliraVal · Cinematic travel montage",
+      "category": "travel-city-walk",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/travel-city-walk-by-1uczxsi/SKILL",
+      "evidence": "source/travel-city-walk-by-1uczxsi/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "travel-city-walk-by-ewg9kn",
+      "title": "nawalsehar · Cinematic travel montage",
+      "category": "travel-city-walk",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/travel-city-walk-by-ewg9kn/SKILL",
+      "evidence": "source/travel-city-walk-by-ewg9kn/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "twist-comedy-skit",
+      "title": "Twist-ending comedy skit",
+      "category": "twist-comedy-skit",
+      "variant": "category",
+      "case_count": 40,
+      "creator_count": 29,
+      "reference": "source/twist-comedy-skit/SKILL",
+      "evidence": "source/twist-comedy-skit/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "twist-comedy-skit-by-1en62on",
+      "title": "Ciri_ai · Twist-ending comedy skit",
+      "category": "twist-comedy-skit",
+      "variant": "creator",
+      "case_count": null,
+      "creator_count": null,
+      "reference": "source/twist-comedy-skit-by-1en62on/SKILL",
+      "evidence": "source/twist-comedy-skit-by-1en62on/references/cases",
+      "integration": "source_reference_only"
+    },
+    {
+      "directory": "vehicles-at-speed",
+      "title": "Cars and vehicles at speed",
+      "category": "vehicles-at-speed",
+      "variant": "category",
+      "case_count": 37,
+      "creator_count": 26,
+      "reference": "source/vehicles-at-speed/SKILL",
+      "evidence": "source/vehicles-at-speed/references/cases",
+      "integration": "source_reference_only"
+    }
+  ],
+  "files": [
+    {
+      "path": "3d-cartoon-character-short/references/cases.md",
+      "bytes": 19873,
+      "sha256": "740b1c612a2abe9484fdd7eda939b56d1bbc2d0cd17f964ea919098a4e0610b6"
+    },
+    {
+      "path": "3d-cartoon-character-short/SKILL.md",
+      "bytes": 3941,
+      "sha256": "d5f52788edbabf51b5d8ac729aa704501dc5c35e9592cc420fc4cb7b093fe3d3"
+    },
+    {
+      "path": "3d-cartoon-character-short-by-18gc2qf/references/cases.md",
+      "bytes": 20831,
+      "sha256": "d583a389f696e6867ab2b8cc88268d2b99d560d77af6433818166a6463d55ec4"
+    },
+    {
+      "path": "3d-cartoon-character-short-by-18gc2qf/SKILL.md",
+      "bytes": 4007,
+      "sha256": "3329e55fda9c1442927692edd92c197ee6b2aaa0b490f00d7c92c8e1ce17d8a3"
+    },
+    {
+      "path": "action-continuity-choreography/references/cases.md",
+      "bytes": 29591,
+      "sha256": "968c92888e11646390cc48a7713a0a9694e7cf0ee34464c30c4a483f4e90b101"
+    },
+    {
+      "path": "action-continuity-choreography/SKILL.md",
+      "bytes": 3843,
+      "sha256": "b6de139e65c947d11335960e4bef9a6451f0cff02667258bffea99430d5e5aec"
+    },
+    {
+      "path": "action-continuity-choreography-by-15zo1bq/references/cases.md",
+      "bytes": 13751,
+      "sha256": "050dc230842f62e990dd3e3f680d6e4752ad16d03cb709fb2d14152c49f5d5d3"
+    },
+    {
+      "path": "action-continuity-choreography-by-15zo1bq/SKILL.md",
+      "bytes": 3903,
+      "sha256": "ba7c711ad3f320700c796a0f7ded30f392092cce485e6a26710bbe3d40152646"
+    },
+    {
+      "path": "action-continuity-choreography-by-18paelt/references/cases.md",
+      "bytes": 13145,
+      "sha256": "e19e66ac80ec52e3e84243e6c6353e86e193fdb30cec6bda6468388fa36fb7ae"
+    },
+    {
+      "path": "action-continuity-choreography-by-18paelt/SKILL.md",
+      "bytes": 3901,
+      "sha256": "1e2d44ab7aaeb671b2d9468ad679e53627d33a3f1cd13492ef27f4989a520c0c"
+    },
+    {
+      "path": "action-continuity-choreography-by-1ktgmlf/references/cases.md",
+      "bytes": 12816,
+      "sha256": "bd595f0f7724af8910b89f08c33025367cacca414b1196dd3db263f696f6fe0f"
+    },
+    {
+      "path": "action-continuity-choreography-by-1ktgmlf/SKILL.md",
+      "bytes": 3907,
+      "sha256": "747fb48857a58b9faa0ad0549f0d02c557c6a70c5e9f3d83acc2983c3ffdf243"
+    },
+    {
+      "path": "action-continuity-choreography-by-1lcb8j2/references/cases.md",
+      "bytes": 17349,
+      "sha256": "27ff387bde05d6d2b024627edf8879f00c106fdbbc6558b77e727c3eb7a60cc1"
+    },
+    {
+      "path": "action-continuity-choreography-by-1lcb8j2/SKILL.md",
+      "bytes": 3904,
+      "sha256": "92181a899321f07c88410f03b829d3238d291ab22e2c0c55592ed29fd208b13d"
+    },
+    {
+      "path": "action-continuity-choreography-by-1picsey/references/cases.md",
+      "bytes": 11910,
+      "sha256": "331561fa727e1a9e99585a4f1976332bda25cbcff5e729fe5bc063748b213303"
+    },
+    {
+      "path": "action-continuity-choreography-by-1picsey/SKILL.md",
+      "bytes": 3901,
+      "sha256": "00ea46a7dc4d83127f5c519a260833ff9d240e03d46efeda52c87e0c29a8bab2"
+    },
+    {
+      "path": "action-continuity-choreography-by-1wr1qau/references/cases.md",
+      "bytes": 12507,
+      "sha256": "db45fb4f86da4be9ae7728522e9ea2632efc791e2b0a6e85f350d8383524b01b"
+    },
+    {
+      "path": "action-continuity-choreography-by-1wr1qau/SKILL.md",
+      "bytes": 3905,
+      "sha256": "0971190aaa17673b82c8f35964ed795e25fa2cb08b07f5e0d4bd9a3c9ad6ce0c"
+    },
+    {
+      "path": "action-continuity-choreography-by-cle9yv/references/cases.md",
+      "bytes": 18980,
+      "sha256": "dad342bd950bed1726584ccde9cf2f5c2c81b20662a507172dfa0a1e2f86d25a"
+    },
+    {
+      "path": "action-continuity-choreography-by-cle9yv/SKILL.md",
+      "bytes": 3896,
+      "sha256": "e0c3d98abecfc9ffc1bcbf0096cfe74c3602d21bb8b235ad98d7656bf2d8edad"
+    },
+    {
+      "path": "action-continuity-choreography-by-d5g808/references/cases.md",
+      "bytes": 11109,
+      "sha256": "b4e885f062c9db3f6cbf5a13af9ce790c3cb9951d7f2f344419c682f50d83aad"
+    },
+    {
+      "path": "action-continuity-choreography-by-d5g808/SKILL.md",
+      "bytes": 3900,
+      "sha256": "f0ed153ace2694d102612f69d6d9227a3c54fe6135e9053dde6d9db3a6be7591"
+    },
+    {
+      "path": "action-continuity-choreography-by-wat8s8/references/cases.md",
+      "bytes": 8463,
+      "sha256": "64aae77049cc4654ccac2c34f6add092caa5e6544f39c4f569e8f59e12c2cf19"
+    },
+    {
+      "path": "action-continuity-choreography-by-wat8s8/SKILL.md",
+      "bytes": 3900,
+      "sha256": "faad6324fa06f2d20231f6b25e6a0afefcc33ac9c78ad1fcca41cfa36b036f4f"
+    },
+    {
+      "path": "animation-style-consistency/references/cases.md",
+      "bytes": 34251,
+      "sha256": "3210934ad2b88880eb3f0891052fe89c681b16ad7755cb060b6dcd3d0af91344"
+    },
+    {
+      "path": "animation-style-consistency/SKILL.md",
+      "bytes": 3832,
+      "sha256": "922bc97edbecb0b0b49bcdf8ca52956999c8c1492a2e1b1b93e92ca4760d20fe"
+    },
+    {
+      "path": "animation-style-consistency-by-1diwzmp/references/cases.md",
+      "bytes": 4897,
+      "sha256": "18d7a9ac5fef6ec192093bf34417936a091a4b7ec8ce9c0c20d0c4343ba60f2f"
+    },
+    {
+      "path": "animation-style-consistency-by-1diwzmp/SKILL.md",
+      "bytes": 3871,
+      "sha256": "4005d19780e8ff8bf8414d3ac8216ecb7c7a2deb9bdad7f693311f5e3b4b1704"
+    },
+    {
+      "path": "animation-style-consistency-by-1lqimyw/references/cases.md",
+      "bytes": 8158,
+      "sha256": "2e31a5b880a06ada1993de151960457b6718c6527eda8a22b4d182351eb4943f"
+    },
+    {
+      "path": "animation-style-consistency-by-1lqimyw/SKILL.md",
+      "bytes": 3890,
+      "sha256": "7f9a190d145a2be7ef431e79c4133b7c1c7cff7988f605f436190739515bbb62"
+    },
+    {
+      "path": "cinematic-drama-scene/references/cases.md",
+      "bytes": 26955,
+      "sha256": "fac8d437d3331c8b4d487d767f55b6658ae053a5fdc5bd06cadcb132f57d25a6"
+    },
+    {
+      "path": "cinematic-drama-scene/SKILL.md",
+      "bytes": 3852,
+      "sha256": "81e513fd1c5f065b2107518247a63ef540656908a0a23bd416d0a6d1fa890630"
+    },
+    {
+      "path": "code-rendered-explainer-video/references/cases.md",
+      "bytes": 10142,
+      "sha256": "5fef0898b6ec6db75957b6023869b9d699186308e8d90c4c7f93bcc06ec9a41a"
+    },
+    {
+      "path": "code-rendered-explainer-video/SKILL.md",
+      "bytes": 3902,
+      "sha256": "3d6eea7786c8de8d3d13b7457ced35235554dd31d3609d3289103c6284c2c980"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle/references/cases.md",
+      "bytes": 25572,
+      "sha256": "d3d893d0cfba1d3d59ee1526479f8cea8dd194f36f89e6afe8520f10e9821de6"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle/SKILL.md",
+      "bytes": 3957,
+      "sha256": "c207d44f9b29c8b7dd39538133517842069992d6e4423e1684d795aab6113995"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-18paelt/references/cases.md",
+      "bytes": 10099,
+      "sha256": "a5ee22f1645431a437d030cd4b397b8f22552a21e60391fa1ea179a99798aadb"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-18paelt/SKILL.md",
+      "bytes": 4015,
+      "sha256": "156e7903940762213fe35e76c471709c6f054e50f65fb7681d92297a25daeb33"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1g5goov/references/cases.md",
+      "bytes": 6493,
+      "sha256": "afb3381411a86779b85c7e13d629b33269911d48802ee06c6ecb6cae75ddcc72"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1g5goov/SKILL.md",
+      "bytes": 4017,
+      "sha256": "0db08158a989ede35a947bb1c95bc731a0837974e50dd7151e5bebf27902e78c"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1napzjr/references/cases.md",
+      "bytes": 9551,
+      "sha256": "d1c69581227277a7acaedff6e4a4d1964ecdf52a8ca29fffdc931ee72c8fdf92"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1napzjr/SKILL.md",
+      "bytes": 4019,
+      "sha256": "f02013f4f47906ccce3f8c52b1f50024b2a2db448310c8bec27a0a8b0fd4300f"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1picsey/references/cases.md",
+      "bytes": 8092,
+      "sha256": "ef519f6c6a12e2e8966d5f452a0933f941aa92e49ed55a3389a018e9e38e6845"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1picsey/SKILL.md",
+      "bytes": 4015,
+      "sha256": "780ab0829b327d1f401e4b126257bb33042f758481377247985887cb3126331e"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1r2e570/references/cases.md",
+      "bytes": 12747,
+      "sha256": "263f76e003ab0fd9f703604d5f3d83ea9273c6502a4d322833191ffc057f1d8a"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1r2e570/SKILL.md",
+      "bytes": 4011,
+      "sha256": "e911bf381711e8ba25cdcabb05effa6558251688c91a73f2cbb394bef9a596a9"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1sduwzc/references/cases.md",
+      "bytes": 8640,
+      "sha256": "c1f260a4ffc08379649de80c84803c1af08aea10006204ffb7b406597446fb9c"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-1sduwzc/SKILL.md",
+      "bytes": 4019,
+      "sha256": "f70b2482d790868a37e35f3ca60c386bd68efe898e29f6eae930e7befd5c8a59"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-6moylp/references/cases.md",
+      "bytes": 8310,
+      "sha256": "6e81e73e18d216581161abcb1ea171d2f49e64b2f7dda024a008071dc2b9b813"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-6moylp/SKILL.md",
+      "bytes": 4012,
+      "sha256": "5e2d4334f025bd2dca0dd6dcf7e4591dcc7f521a525c1a9a4cac0d3e373c32dc"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-cle9yv/references/cases.md",
+      "bytes": 8652,
+      "sha256": "02f6c2481c163a6c9ba4a1bb3e2fc4a6cb5b1e21c2faa9a18b7b602999bb9669"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-cle9yv/SKILL.md",
+      "bytes": 4010,
+      "sha256": "d6b03ce3f0ad9dae6ba084562aebbbce7cea2f1a52c465aae9505b8f81193615"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-ha1tt9/references/cases.md",
+      "bytes": 7194,
+      "sha256": "8a1dc879a13ccbc50e650bfcef9a36409f1243d37c452c79272a6c304e08bab1"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-ha1tt9/SKILL.md",
+      "bytes": 4012,
+      "sha256": "a491d74854cd1c6d16d7e82dbd92e1e20760696d23e851f6c27830b9f2b3a979"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-uaxh44/references/cases.md",
+      "bytes": 7382,
+      "sha256": "b7aed7bf1a5c2d6f7a482313d1be12479b7e2ca2e5fba462eca5eac6d69bee15"
+    },
+    {
+      "path": "epic-fantasy-scifi-spectacle-by-uaxh44/SKILL.md",
+      "bytes": 4020,
+      "sha256": "496364ee9b6ec8f702ffeadfba754c698abf2ff79843cd16fd8262d5b6092b20"
+    },
+    {
+      "path": "fashion-lookbook-portrait/references/cases.md",
+      "bytes": 21837,
+      "sha256": "015e62428fded3ae6255d73297fca878361a973326ef43eec110fc6df88450cb"
+    },
+    {
+      "path": "fashion-lookbook-portrait/SKILL.md",
+      "bytes": 3940,
+      "sha256": "f0cebc29450242c89fef454856d06fdc5ff478d37069e97d130533cc0ebdbca4"
+    },
+    {
+      "path": "food-asmr/references/cases.md",
+      "bytes": 22968,
+      "sha256": "3812b725b4154487de8b46be1409c9d437491f865766f902c415ec30196ffd42"
+    },
+    {
+      "path": "food-asmr/SKILL.md",
+      "bytes": 3958,
+      "sha256": "23ca8309dbac89357a896eea7a5e909820610caf0202d855d47bb3589b9d8b63"
+    },
+    {
+      "path": "game-ui-livestream/references/cases.md",
+      "bytes": 20284,
+      "sha256": "115651a1340ee8efebda08a7d9e136220e8c4babcac5283354c63e30cf607415"
+    },
+    {
+      "path": "game-ui-livestream/SKILL.md",
+      "bytes": 4012,
+      "sha256": "17bed5917f439c4531be3de6aea696af3169bbfe823ba953fad5560bc938880f"
+    },
+    {
+      "path": "horror-suspense-short/references/cases.md",
+      "bytes": 23063,
+      "sha256": "8992e80755e4712244901b206df6ea2ed90e32a4ed1d182b156df0e691d68cd8"
+    },
+    {
+      "path": "horror-suspense-short/SKILL.md",
+      "bytes": 3942,
+      "sha256": "dcacbbbccc3b8350a99e5a3497d6a4cb4bddefee894da2869b0711cae1a49c32"
+    },
+    {
+      "path": "horror-suspense-short-by-1jqwyww/references/cases.md",
+      "bytes": 20240,
+      "sha256": "e855d7ac8def149935c88aaedf4d542385fb482794001f03c84a438d36eaf66c"
+    },
+    {
+      "path": "horror-suspense-short-by-1jqwyww/SKILL.md",
+      "bytes": 4002,
+      "sha256": "f7c05f3706f039ee16e6f804ad09e17299d91bcd09ef43875eb64d2fea6b50ca"
+    },
+    {
+      "path": "horror-suspense-short-by-1ktgmlf/references/cases.md",
+      "bytes": 20482,
+      "sha256": "b40d439cd0851054f43c69eb554bff2d01e6fd9b23afcc8332faa3f68cf9220f"
+    },
+    {
+      "path": "horror-suspense-short-by-1ktgmlf/SKILL.md",
+      "bytes": 4006,
+      "sha256": "04e33ca4b0667b58690edf3ebf570b8d9fcadf7257b5658479b818dbe6de2b8b"
+    },
+    {
+      "path": "horror-suspense-short-by-43hd7f/references/cases.md",
+      "bytes": 13918,
+      "sha256": "206a7fb1d951a59cb9628e3e300dc2e804892a185ad3179ecef1852ca676c112"
+    },
+    {
+      "path": "horror-suspense-short-by-43hd7f/SKILL.md",
+      "bytes": 3999,
+      "sha256": "6aafed211ecf1430cfca8c487e5ad59737c813d8f7a6b8553c67b8b77ff3acee"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1068,
+      "sha256": "1eef1394cbdc77865323cb153d3ffc241af74184246ee253ce5bcfd65b61cc0b"
+    },
+    {
+      "path": "pets-and-animals-lead/references/cases.md",
+      "bytes": 20167,
+      "sha256": "8d0682bd7700ed1e4c79404b36bad7f8a99f627153c7b362ccc546dc27f33f28"
+    },
+    {
+      "path": "pets-and-animals-lead/SKILL.md",
+      "bytes": 3933,
+      "sha256": "c3f7b42e9497f75e4c2b2bb258a8c126b1335bdf3860927b389d86bbffb6e234"
+    },
+    {
+      "path": "pets-and-animals-lead-by-18gc2qf/references/cases.md",
+      "bytes": 21103,
+      "sha256": "96e3af7f094551b0a08da022f6a8e9ab7b79e8ad5f05a9af3d31cd11cc2788e3"
+    },
+    {
+      "path": "pets-and-animals-lead-by-18gc2qf/SKILL.md",
+      "bytes": 3999,
+      "sha256": "4387d107d55bde4a1d5ccf52b42cfb82d932c3a46a40daefd084ef7334800028"
+    },
+    {
+      "path": "pets-and-animals-lead-by-1tmw5t/references/cases.md",
+      "bytes": 8156,
+      "sha256": "60caf0f3a1205cab63723d2e43cd168f18d9c85784babc043205abec21c43674"
+    },
+    {
+      "path": "pets-and-animals-lead-by-1tmw5t/SKILL.md",
+      "bytes": 4000,
+      "sha256": "49fc68885f188cb8153512214eb238a57b342e178636710cbabdc66a61d4852c"
+    },
+    {
+      "path": "pov-vlog-presence/references/cases.md",
+      "bytes": 28640,
+      "sha256": "362f3078f47e447ca41708d343192893df887a0639a0ef920f78a8aa6325e89b"
+    },
+    {
+      "path": "pov-vlog-presence/SKILL.md",
+      "bytes": 3813,
+      "sha256": "9c58bcd0cdfa200e60de32ec3810850140fd2708257df172f3995082d74898af"
+    },
+    {
+      "path": "pov-vlog-presence-by-1d090cw/references/cases.md",
+      "bytes": 20058,
+      "sha256": "1f3514ffe8771d7d843152c9a5b7c102c961974156f7b78349ac0cd3e865156e"
+    },
+    {
+      "path": "pov-vlog-presence-by-1d090cw/SKILL.md",
+      "bytes": 3872,
+      "sha256": "a5cd1827e6b7fcf9db1f395ddf214d095c91d719140ae2198fa8ed41ba7fbfb3"
+    },
+    {
+      "path": "pov-vlog-presence-by-1en62on/references/cases.md",
+      "bytes": 7964,
+      "sha256": "379d0f99d4ebfb285975c51c4e977f445059f08fa661264b74834458a8a10859"
+    },
+    {
+      "path": "pov-vlog-presence-by-1en62on/SKILL.md",
+      "bytes": 3865,
+      "sha256": "2b676d441d49d9ecf318973406e58cb5eef200cb384a30ff64e415be7e6ec131"
+    },
+    {
+      "path": "pov-vlog-presence-by-1jqwyww/references/cases.md",
+      "bytes": 12306,
+      "sha256": "5e6fd6b35ac18da584fcdf827ba7e8c74b71e445faa22c81c2dd438f30ab9881"
+    },
+    {
+      "path": "pov-vlog-presence-by-1jqwyww/SKILL.md",
+      "bytes": 3877,
+      "sha256": "72ca74b6d1162cee6b775119389ca9b1004656b84d482fab8c62f6a733280616"
+    },
+    {
+      "path": "pov-vlog-presence-by-1sduwzc/references/cases.md",
+      "bytes": 15966,
+      "sha256": "09741450c6e407f988dac2411c9b608bd890331d1157b06f085f72765cff7f80"
+    },
+    {
+      "path": "pov-vlog-presence-by-1sduwzc/SKILL.md",
+      "bytes": 3873,
+      "sha256": "1f2eec7b73dee1f56d38639fa0e5a1d62758d7bf2a7a48690cdb4cc4575cbb25"
+    },
+    {
+      "path": "pov-vlog-presence-by-1wr1qau/references/cases.md",
+      "bytes": 8269,
+      "sha256": "1ad97941e37b69a0285b6b13c8983bbd6e9b785856376769b0bd14616a1b8af7"
+    },
+    {
+      "path": "pov-vlog-presence-by-1wr1qau/SKILL.md",
+      "bytes": 3875,
+      "sha256": "8c4f96629f72932c1e1e016ae83060caa0a06cad71d138c608774f661b44097f"
+    },
+    {
+      "path": "pov-vlog-presence-by-1yyrk1e/references/cases.md",
+      "bytes": 12849,
+      "sha256": "48b35264427c97b9efa7039481e89c7344bea4f7cd93c9820280f147f6b4f169"
+    },
+    {
+      "path": "pov-vlog-presence-by-1yyrk1e/SKILL.md",
+      "bytes": 3879,
+      "sha256": "6cd633b668f50cd7693ce92018ccc949f09309a76ee0b1e5d549fbc465da6266"
+    },
+    {
+      "path": "pov-vlog-presence-by-2zdsi5/references/cases.md",
+      "bytes": 8433,
+      "sha256": "977466ef307e61b34468a856219c67f40f3b0ebb312e522755beea695a419d11"
+    },
+    {
+      "path": "pov-vlog-presence-by-2zdsi5/SKILL.md",
+      "bytes": 3864,
+      "sha256": "d5b929307f3473571f54ce1f94c9d3315e095082af313bdf84128ba7e88eef87"
+    },
+    {
+      "path": "pov-vlog-presence-by-e2fac1/references/cases.md",
+      "bytes": 16851,
+      "sha256": "a602b6a3d15a32bfa3e662953f3fa33ca1af23488e26573847b6224f88b75bfa"
+    },
+    {
+      "path": "pov-vlog-presence-by-e2fac1/SKILL.md",
+      "bytes": 3872,
+      "sha256": "e1e5ad3fec03793095588c7bd5aea61feca016c088207ed6dc0d0baed19d2c60"
+    },
+    {
+      "path": "pov-vlog-presence-by-ewg9kn/references/cases.md",
+      "bytes": 5862,
+      "sha256": "885806c82f230a43e6ccdbeb05b3b4f17dad8053918b59e12c39ddd915ba7c7e"
+    },
+    {
+      "path": "pov-vlog-presence-by-ewg9kn/SKILL.md",
+      "bytes": 3870,
+      "sha256": "ffefd17a393e0dbd91b04edfec815861ab0f87248713b30d92db7517411edacc"
+    },
+    {
+      "path": "pov-vlog-presence-by-ha1tt9/references/cases.md",
+      "bytes": 11102,
+      "sha256": "35e0e090504f6031e3f97fe9c24e6e252e030590caa6b8249ecdae909ea85ad7"
+    },
+    {
+      "path": "pov-vlog-presence-by-ha1tt9/SKILL.md",
+      "bytes": 3870,
+      "sha256": "daec8c6c19a1c9fdeaa06f7b79dc3e0ce4f7a0f3b4d61ec04d81703842196abf"
+    },
+    {
+      "path": "pov-vlog-presence-by-v2wqfs/references/cases.md",
+      "bytes": 8425,
+      "sha256": "54d526c158e3fbfc403255cc8170443a33e0a0a7eadf2e9a5071e82909755ebd"
+    },
+    {
+      "path": "pov-vlog-presence-by-v2wqfs/SKILL.md",
+      "bytes": 3880,
+      "sha256": "e0a56b90dafb3acb9b14a908aea4f821e5386099740c7863a8ba53af195862b1"
+    },
+    {
+      "path": "pov-vlog-presence-by-yai6a9/references/cases.md",
+      "bytes": 8312,
+      "sha256": "2c5d445d8a140db06285fba661a92371136f7d4b6ee93ac5286d4e5adc807d20"
+    },
+    {
+      "path": "pov-vlog-presence-by-yai6a9/SKILL.md",
+      "bytes": 3874,
+      "sha256": "a351f6d72c03d340620663f7006ff0118d53f292e6ce58a112d7426b011f10dc"
+    },
+    {
+      "path": "process-transformation-story/references/cases.md",
+      "bytes": 24818,
+      "sha256": "463c38e1afb6755a4833b8be8fe4e1ab2b0641b8ae343188a28d802dece78d26"
+    },
+    {
+      "path": "process-transformation-story/SKILL.md",
+      "bytes": 3847,
+      "sha256": "af70ceb5adc808316af5d137434445346f93d7d82645298aecef65fbcc095628"
+    },
+    {
+      "path": "product-ad-shot-design/references/cases.md",
+      "bytes": 20796,
+      "sha256": "110406d500a2e70f0a2c669028e9db1cf967650fb41bc8e8df9f12f1f332c633"
+    },
+    {
+      "path": "product-ad-shot-design/SKILL.md",
+      "bytes": 3795,
+      "sha256": "d3c58929ded6e60452b926be12c300a7d4d665bfca195b65a9742d1f60eab78a"
+    },
+    {
+      "path": "product-ad-shot-design-by-1napzjr/references/cases.md",
+      "bytes": 5994,
+      "sha256": "8316e80c8c5490d5c894cef04dd4943e486db8ad5f2c6bb057d49bea73e08ab9"
+    },
+    {
+      "path": "product-ad-shot-design-by-1napzjr/SKILL.md",
+      "bytes": 3858,
+      "sha256": "6585515aac6af0d475858bef36b909446de5c1c8e086d9bbc27803881ca1abdf"
+    },
+    {
+      "path": "product-ad-shot-design-by-1oyim0r/references/cases.md",
+      "bytes": 7187,
+      "sha256": "97c32735d3d66a3762b92f292efecf4b33c419ce9e3bdfb21e782a163e910b20"
+    },
+    {
+      "path": "product-ad-shot-design-by-1oyim0r/SKILL.md",
+      "bytes": 3853,
+      "sha256": "9edcdffe06eb0105d9c65223f45615e717ad41f5d82e44e1574f1df446f1985f"
+    },
+    {
+      "path": "retro-dv-home-video/references/cases.md",
+      "bytes": 24290,
+      "sha256": "a8582b59d200b41543874debd15efbd64db747ca5def6873467a653d4890db91"
+    },
+    {
+      "path": "retro-dv-home-video/SKILL.md",
+      "bytes": 3936,
+      "sha256": "92d5aed12f21a23d11402be0e5a74e0656aedcf774f01c784b0d746b01cc9175"
+    },
+    {
+      "path": "retro-dv-home-video-by-2zdsi5/references/cases.md",
+      "bytes": 11202,
+      "sha256": "328fec23afaf31baef977dc09af4e74436048b4e825e1a286db3dd5904ec6a35"
+    },
+    {
+      "path": "retro-dv-home-video-by-2zdsi5/SKILL.md",
+      "bytes": 3987,
+      "sha256": "a1fd8ed5282e253aba924a53a6cae97e61290a77f8ccf5d28475537d70d8b49f"
+    },
+    {
+      "path": "retro-dv-home-video-by-6moylp/references/cases.md",
+      "bytes": 8357,
+      "sha256": "70dfb43d4441c5f32148e5c661cd366e621c4006e53f1da981f424a683a88f8d"
+    },
+    {
+      "path": "retro-dv-home-video-by-6moylp/SKILL.md",
+      "bytes": 3991,
+      "sha256": "280fca849dc13f71e8fd3dd042d961100553f83da75d5373a03f8cff9171040f"
+    },
+    {
+      "path": "retro-dv-home-video-by-wat8s8/references/cases.md",
+      "bytes": 8184,
+      "sha256": "aa11ed4fdba0abe1a080e710a0949fafa80be8e5f87385c9be81222051e4d07f"
+    },
+    {
+      "path": "retro-dv-home-video-by-wat8s8/SKILL.md",
+      "bytes": 3993,
+      "sha256": "769a6878e90aee74799786738788a7eb7702d3607d12029a144f0eac4d9526ab"
+    },
+    {
+      "path": "sports-extreme-stunts/references/cases.md",
+      "bytes": 21491,
+      "sha256": "1747fb813d37bac4b4e21d2370c86900590b759099404a9f331b04aae8becdec"
+    },
+    {
+      "path": "sports-extreme-stunts/SKILL.md",
+      "bytes": 3942,
+      "sha256": "d1613e3d3f8447cb73bac551ef0d2258e46400f4e9e8f5f662e66d6ded268079"
+    },
+    {
+      "path": "sports-extreme-stunts-by-1h6taec/references/cases.md",
+      "bytes": 8208,
+      "sha256": "305a4fce2837da2a7662f9ef2db9a6dcae3af7c52fe4641862fee307a71eec62"
+    },
+    {
+      "path": "sports-extreme-stunts-by-1h6taec/SKILL.md",
+      "bytes": 3994,
+      "sha256": "bcb4a2d9e552972d736efffff1ac79b0c770c3afbc1b3cf57cc475ada9c9b082"
+    },
+    {
+      "path": "stage-dance-music-video/references/cases.md",
+      "bytes": 20478,
+      "sha256": "2ebe6416c3875e5c3c3bf4752d8e9bab4cf34b400743f1be965ff2c3b3cd0162"
+    },
+    {
+      "path": "stage-dance-music-video/SKILL.md",
+      "bytes": 3851,
+      "sha256": "7aafbdc5b5e990710dc4ca47134bbe8ee5b3bfb5dc4a1755fbafd1748da4b9a9"
+    },
+    {
+      "path": "storyboard-grid-to-video/references/cases.md",
+      "bytes": 21424,
+      "sha256": "7813f0ff1e8366c3c8b376d3e0de6a82314ff60f6c2c91b77baa6d5bb99b6957"
+    },
+    {
+      "path": "storyboard-grid-to-video/SKILL.md",
+      "bytes": 3962,
+      "sha256": "7659312e217ee28329ad866ee8b16b6bdfe094819a622438e98e0e9f9fa3000c"
+    },
+    {
+      "path": "travel-city-walk/references/cases.md",
+      "bytes": 22741,
+      "sha256": "b9c689eeb95a228a342777305e9366fc875a9c9e41213fc1c4315f03a15e31a9"
+    },
+    {
+      "path": "travel-city-walk/SKILL.md",
+      "bytes": 3947,
+      "sha256": "dec0c92a00a50636a4a58dd22a7716d19bb994d7736ab8d1d2a7b0049df8fa7a"
+    },
+    {
+      "path": "travel-city-walk-by-1oyim0r/references/cases.md",
+      "bytes": 10723,
+      "sha256": "9cbf291fd18f6259d4d91e3267a3047645c0efab7689ec5421154e110a2d452c"
+    },
+    {
+      "path": "travel-city-walk-by-1oyim0r/SKILL.md",
+      "bytes": 4005,
+      "sha256": "e9962859a6761cae85e2905302501c2a9fd71330044084c03556c9dbd3830c9b"
+    },
+    {
+      "path": "travel-city-walk-by-1r2e570/references/cases.md",
+      "bytes": 9810,
+      "sha256": "9b21a3360f32e84374fc2af7e1abb08ddcc6f13250294f13e9cfc2854d235311"
+    },
+    {
+      "path": "travel-city-walk-by-1r2e570/SKILL.md",
+      "bytes": 4001,
+      "sha256": "1b8cc407d52e180af5f9eabfec51b5ed4e1851013e06d0da34017dfd407b51c6"
+    },
+    {
+      "path": "travel-city-walk-by-1tmw5t/references/cases.md",
+      "bytes": 7833,
+      "sha256": "e739580017c101ed3c7926be4366a602bcfc02c68dae68d82455eb0fce18dca0"
+    },
+    {
+      "path": "travel-city-walk-by-1tmw5t/SKILL.md",
+      "bytes": 4014,
+      "sha256": "fa1d8438f9979399efda45824cce43792d10f80e0d51e2266b1f378bf613246b"
+    },
+    {
+      "path": "travel-city-walk-by-1uczxsi/references/cases.md",
+      "bytes": 15298,
+      "sha256": "d92fa4867d41376515d774d42f2ca5b6aff8bb184a8150fe50e9a078ec69fad6"
+    },
+    {
+      "path": "travel-city-walk-by-1uczxsi/SKILL.md",
+      "bytes": 4003,
+      "sha256": "76ca0f8750ca8a420723f4173f6e3b688587116308ac5a2f66f4d74043f6e900"
+    },
+    {
+      "path": "travel-city-walk-by-ewg9kn/references/cases.md",
+      "bytes": 6284,
+      "sha256": "3bc3aaa28595ca6217b6af8e7b0d7e698a7f5f3e939a4edf2bc8c3e4b79a752f"
+    },
+    {
+      "path": "travel-city-walk-by-ewg9kn/SKILL.md",
+      "bytes": 4004,
+      "sha256": "c00d6b393637afac8b8ade076e58c4a4ef47b8a4392752844407e6c09e3c394f"
+    },
+    {
+      "path": "twist-comedy-skit/references/cases.md",
+      "bytes": 24344,
+      "sha256": "47147cd614cb453dd053f8eadb88932ce8fc8f04e9389873524891342e2186c6"
+    },
+    {
+      "path": "twist-comedy-skit/SKILL.md",
+      "bytes": 3915,
+      "sha256": "a0367172f6539d87887556c31d329f1556d5f2cf8bcaada229c498f0bdfb206b"
+    },
+    {
+      "path": "twist-comedy-skit-by-1en62on/references/cases.md",
+      "bytes": 10877,
+      "sha256": "3f425344375fa278837a48b54c65d482235c40ecc65436fccb11368c35622605"
+    },
+    {
+      "path": "twist-comedy-skit-by-1en62on/SKILL.md",
+      "bytes": 3967,
+      "sha256": "81bb677024df21efcaa2a1616ded1febafc5467716327ef1d09b237bd4234dc1"
+    },
+    {
+      "path": "vehicles-at-speed/references/cases.md",
+      "bytes": 24333,
+      "sha256": "7c3381f0d01aa46d5a63d7e5143e8e01c25117a397d0cd975a79c34192d266f9"
+    },
+    {
+      "path": "vehicles-at-speed/SKILL.md",
+      "bytes": 3959,
+      "sha256": "a1538a3f646fe9ee870ec727451e7d040d9cb97d7ab8f462cfd73496d30e5aff"
+    }
+  ]
+}
