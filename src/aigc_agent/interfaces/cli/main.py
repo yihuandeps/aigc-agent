@@ -13,6 +13,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 # Windows 中文环境下 stdout 默认是 GBK，编不了 ✓ ✗ → 之类的符号。
 # 在最早处改掉，比要求用户设 PYTHONUTF8=1 可靠。
@@ -38,6 +39,7 @@ from ...domain.lines import get_line, is_off, parse_line  # noqa: E402
 from ...domain.lines import menu as lines_menu  # noqa: E402
 from ...domain.media.naming import apply_renames, plan_renames, write_manifest  # noqa: E402
 from ...domain.project import normalize_root  # noqa: E402
+from ...envdetect import detect, reload_proxy_settings  # noqa: E402
 from ...harness.events.bus import Event, EventType  # noqa: E402
 from ...harness.execution.loop import LoopResult, StopReason  # noqa: E402
 from ...harness.model.config import ModelsConfig  # noqa: E402
@@ -638,14 +640,72 @@ _NET_RETRIES = 3
 _NET_WAIT = 20
 
 
+def _proxy_endpoint(proxy: str | None) -> str:
+    """只展示代理地址，不把用户名、密码或查询参数写进终端。"""
+    if not proxy:
+        return "未配置环境代理（按系统网络设置连接）"
+    try:
+        parsed = urlsplit(proxy)
+        if not parsed.scheme or not parsed.hostname:
+            return "代理地址格式无效，请检查 .env"
+        host = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+        port = f":{parsed.port}" if parsed.port else ""
+        return f"{parsed.scheme}://{host}{port}"
+    except ValueError:
+        return "代理地址格式无效，请检查 .env"
+
+
+def _connection_cause(exc: BaseException) -> str:
+    """SDK 常把底层错误包成 Connection error；保留类型链，不泄漏异常中的凭据。"""
+    names: list[str] = []
+    seen: set[int] = set()
+    current: BaseException | None = exc
+    while current is not None and id(current) not in seen and len(names) < 8:
+        seen.add(id(current))
+        name = type(current).__name__
+        if not names or names[-1] != name:
+            names.append(name)
+        current = current.__cause__ or current.__context__
+    hints = {
+        "ProxyError": "代理握手失败，请检查代理客户端与上游节点",
+        "ConnectionRefusedError": "连接被拒绝，请检查代理是否启动、端口是否正确",
+        "gaierror": "域名解析失败，请检查 DNS 与代理",
+        "SSLCertVerificationError": "TLS 证书验证失败，请检查证书与代理设置",
+        "ConnectTimeout": "建立连接超时，请检查代理与目标地址的连通性",
+        "TimeoutError": "连通性探测超时（15 秒）",
+    }
+    hint = next((hints[n] for n in reversed(names) if n in hints), "")
+    return " → ".join(names) + (f"；{hint}" if hint else "")
+
+
+class ProxyConfigReloadError(RuntimeError):
+    """代理配置读取失败；保留上一轮结果，供修好配置后续跑。"""
+
+
+async def _resume_with_fresh_connection(
+    agent: Agent, board: ProgressBoard, turn: Any
+) -> LoopResult:
+    """重读代理并更换连接池，继续原轮次；保留已有消息、工具结果和后台请求。"""
+    try:
+        report = reload_proxy_settings()
+    except (OSError, UnicodeError) as exc:
+        raise ProxyConfigReloadError(
+            f"读取 .env 代理配置失败（{type(exc).__name__}）。"
+            "本轮进度已保留；修好文件后输入 /retry 继续。"
+        ) from exc
+    await agent.gateway.refresh_connections()
+    console.print(f"[dim]网络配置已刷新：{escape(_proxy_endpoint(report.proxy))}[/]")
+    with board.running():
+        return await agent.loop.continue_turn(turn)
+
+
 async def _retry_after(
     wait: int, agent: Agent, board: ProgressBoard, turn: Any
 ) -> LoopResult:
     """等一会儿再在同一轮里接着跑。等待期间不开进度窗，/stop 能取消。"""
     await asyncio.sleep(wait)
     console.print("[dim]↻ 重新连接，接着跑这一轮…[/]")
-    with board.running():
-        return await agent.loop.continue_turn(turn)
+    return await _resume_with_fresh_connection(agent, board, turn)
 
 
 async def _run_tail(
@@ -690,6 +750,9 @@ async def _run_tail(
             )
             try:
                 result = await _watched(hub, _retry_after(wait, agent, board, result.turn))
+            except ProxyConfigReloadError as exc:
+                console.print(f"[red]{escape(str(exc))}[/]")
+                return result
             except KeyboardInterrupt:
                 console.print("[yellow]已中断[/]")
                 break
@@ -704,7 +767,7 @@ async def _run_tail(
         if net_dead:
             console.print(
                 "[red]网络一直不通，先停在这里。[/][dim]修好网络/代理后打 /retry，"
-                "会在同一轮接着跑，本轮进度不丢（agent doctor 可查代理连通性）[/]"
+                "会重读代理配置并在同一轮接着跑，本轮进度不丢（agent doctor 可查连通性）[/]"
             )
             break
         if agent.loop.auto_review and result.stop_reason is StopReason.MAX_ITERATIONS:
@@ -739,6 +802,11 @@ async def _doctor(cache: bool = False) -> None:
     console.print("[bold]配置与连通性自检[/]\n")
     loaded = load_dotenv()
     console.print(f"[green]✓[/] .env 加载 {len(loaded)} 个变量：{', '.join(loaded) or '（无）'}")
+    network = detect()
+    console.print(
+        f"环境代理配置：{escape(_proxy_endpoint(network.proxy))}"
+        f"（{escape(network.proxy_source or '无显式代理')}）"
+    )
 
     try:
         config = ModelsConfig.load(PROJECT_ROOT / "config" / "models.yaml")
@@ -822,9 +890,10 @@ async def _doctor(cache: bool = False) -> None:
         main_failed = False
         for key, p in config.text.providers.items():
             try:
-                ids = await agent.gateway.list_models_for(key)
+                ids = await asyncio.wait_for(agent.gateway.list_models_for(key), timeout=15)
             except Exception as e:  # noqa: BLE001
                 console.print(f"[red]✗[/] {key}：{type(e).__name__}: {e}")
+                console.print(f"    [dim]诊断：{escape(_connection_cause(e))}[/]")
                 main_failed = main_failed or key == main_provider
                 continue
             if p.model in ids:
@@ -1113,8 +1182,7 @@ async def _chat(verbose: bool, role: str, session: str = "") -> None:
                     console.print("[dim]↻ 在同一轮接着跑…[/]")
 
                     async def _resume_same(turn: Any = last_result.turn) -> LoopResult:
-                        with board.running():
-                            return await agent.loop.continue_turn(turn)
+                        return await _resume_with_fresh_connection(agent, board, turn)
 
                     try:
                         again = await _watched(hub, _resume_same())

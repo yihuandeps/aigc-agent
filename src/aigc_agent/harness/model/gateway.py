@@ -32,7 +32,6 @@ from openai import (
 
 from ..events.bus import EventBus, EventType
 from .config import ModelsConfig, ProviderConfig
-from .media import default_proxy
 from .quota import QuotaExhaustedError, is_quota_error
 
 
@@ -73,6 +72,7 @@ class ModelGateway:
         self.config = config
         self.bus = bus
         self._clients: dict[str, AsyncOpenAI] = {}
+        self._retired_clients: list[AsyncOpenAI] = []
         self._pricing_warned: set[str] = set()
 
     # ---------- 客户端 ----------
@@ -84,18 +84,20 @@ class ModelGateway:
                     f"provider {p.key!r} 的 api_key 未解析：{p.api_key!r}\n"
                     f"检查 .env 里是否设置了对应环境变量，且进程启动前已加载。"
                 )
-            proxy = default_proxy()
+            # SDK 默认 httpx 客户端会读取环境代理和 NO_PROXY，并保留其重定向/连接池配置。
+            # 显式 proxy= 会覆盖 NO_PROXY 绕行规则，因此不要手动指定代理。
             self._clients[p.key] = AsyncOpenAI(
                 api_key=p.api_key,
                 base_url=p.base_url,
                 timeout=p.timeout_seconds,
                 max_retries=0,  # 重试由本 Gateway 统一管，不交给 SDK
-                # 国内网络下不走代理多半连不通，见 default_proxy() 的说明
-                http_client=httpx.AsyncClient(proxy=proxy, timeout=p.timeout_seconds)
-                if proxy
-                else None,
             )
         return self._clients[p.key]
+
+    async def refresh_connections(self) -> None:
+        """后续请求重建连接；旧客户端留到关闭时回收，避免打断共享网关的在途请求。"""
+        self._retired_clients.extend(self._clients.values())
+        self._clients.clear()
 
     async def close(self) -> None:
         """关掉所有 provider 客户端。
@@ -104,12 +106,14 @@ class ModelGateway:
         异步生成器被 GC 强行关闭，会刷一屏 "generator didn't stop after athrow()"
         堆栈 —— 无害，但会把真正的输出淹掉。
         """
-        for c in self._clients.values():
+        clients = [*self._clients.values(), *self._retired_clients]
+        self._clients.clear()
+        self._retired_clients.clear()
+        for c in clients:
             try:
                 await c.close()
             except Exception:  # noqa: BLE001
                 pass
-        self._clients.clear()
 
     async def list_models(self, role: str = "main_agent") -> list[str]:
         """拉取服务端实际可用的模型 id。
