@@ -215,20 +215,26 @@ class MediaFunctions:
                         "type": "string",
                         "description": "画幅，如 16:9 / 9:16；留空用项目设置（用户用 /ratio 选的）",
                     },
-                    "duration": {"type": "integer", "description": "秒，受模型上限约束"},
+                    "duration": {
+                        "type": "integer",
+                        "description": "整数秒，受模型上下限约束（magi-2 为 4–30）。"
+                        "方向没定时先出 5 秒试，用户认可再出完整时长",
+                    },
                     "resolution": {
                         "type": "string",
                         "enum": ["480p", "720p", "1080p", "4k"],
                         # 480p 是 2026-09-22 对着 seedance-2.0-fast 实测过的：
                         # 出 496×864，最省钱，验证分镜方向用它
-                        "description": "验证方向用 480p 最省"
-                        "（各模型支持哪些看 list_media_models），成片再上 720p",
+                        "description": "各模型支持哪些看 list_media_models。magi-2 只有 1080p"
+                        "（传别的会按 1080p 出、按秒计费），省钱靠先出 5 秒短版试方向；"
+                        "其他模型验证方向用 480p 最省、成片再上 720p",
                     },
                     "image_urls": {
                         "type": "array",
                         "items": {"type": "string"},
                         "description": "参考图/首帧 url。人物镜头必须带角色参考图；"
-                        "参考素材总数受模型上限约束（seedance 9 个，含参考视频），超了直接拒绝",
+                        "参考素材数受模型上限约束（seedance 共 9 个；"
+                        "magi-2 图 10 / 视频 5 / 音频 5），超了直接拒绝",
                     },
                     "allow_no_refs": {
                         "type": "boolean",
@@ -303,8 +309,9 @@ class MediaFunctions:
                         "enum": ["480p", "720p", "1080p", "4k"],
                         # 480p 是 2026-09-22 对着 seedance-2.0-fast 实测过的：
                         # 出 496×864，最省钱，验证分镜方向用它
-                        "description": "验证方向用 480p 最省"
-                        "（各模型支持哪些看 list_media_models），成片再上 720p",
+                        "description": "各模型支持哪些看 list_media_models。magi-2 只有 1080p"
+                        "（传别的会按 1080p 出、按秒计费），省钱靠先出 5 秒短版试方向；"
+                        "其他模型验证方向用 480p 最省、成片再上 720p",
                     },
                     "duration": {"type": "integer", "description": "公共时长秒，可被单项覆盖"},
                     "parent_id": {"type": "string"},
@@ -917,7 +924,15 @@ class MediaFunctions:
             )
         res_note = ""
         listed = list(getattr(spec, "resolutions", None) or []) if spec else []
-        if resolution and listed and resolution not in listed:
+        if len(listed) == 1 and resolution != listed[0]:
+            # 只有一档分辨率的模型（magi-2 只出 1080p，传别的直接 HTTP 400）：
+            # 按它唯一的那档送，不让一个 480p / 720p 的老默认值把这段白白拦掉（2026-11-28）
+            if resolution:
+                res_note = (
+                    f"{chosen} 只出 {listed[0]}，这段按 {listed[0]} 生成（请求的是 {resolution}）"
+                )
+            resolution = listed[0]
+        elif resolution and listed and resolution not in listed:
             # 2026-09-23 审查：工具描述推荐 480p，目录里 seedance-2.0-fast 却只列 720p ——
             # 两边对不上时至少说出来，别让人以为按 480p 出、按 480p 花的
             res_note = (
@@ -926,6 +941,20 @@ class MediaFunctions:
             )
         limit = int(getattr(spec, "max_refs", 0) or 0) if spec else 0
         n_vid, n_aud = len(video_urls or []), len(audio_urls or [])
+        for label, n, cap in (
+            ("参考图", len(pics), getattr(spec, "max_ref_images", None) if spec else None),
+            ("参考视频", n_vid, getattr(spec, "max_ref_videos", None) if spec else None),
+            ("参考音频", n_aud, getattr(spec, "max_ref_audios", None) if spec else None),
+        ):
+            if cap and n > cap:
+                return ToolResult(
+                    ok=False,
+                    meta={"charged": False},
+                    error=(
+                        f"{label} {n} 个超过 {chosen} 的上限 {cap}，没有提交。"
+                        "先删减：人物参考图优先保留，再场景，最后道具。"
+                    ),
+                )
         if limit and len(pics) + n_vid + n_aud > limit:
             return ToolResult(
                 ok=False,
@@ -938,9 +967,13 @@ class MediaFunctions:
             )
         # 参考素材的字段名走目录配置（media_models.yaml）：图片实测是 image；
         # 视频/音频参考按 seedance 文档默认 video_urls / audio_urls，接口对不上时改配置不改代码。
-        refs: dict[str, list[str]] = {}
+        refs: dict[str, Any] = {}
+        # 模型可以覆盖全局的参考图字段（magi-2 只认 image_urls，且不要别名那份）
+        image_field = (getattr(spec, "image_field", None) if spec else None) or (
+            self.catalog.image_ref_field
+        )
         for field_name, urls in (
-            (self.catalog.image_ref_field, pics),
+            (image_field, pics),
             (self.catalog.video_ref_field, video_urls or []),
             (self.catalog.audio_ref_field, audio_urls or []),
         ):
@@ -949,10 +982,20 @@ class MediaFunctions:
         # 参考图再按 seedance 文档的字段名（image_urls）送一份：接口只认其中一个时另一个被忽略，
         # 两个都送不会出错，但能避免「传了参考图其实零参考」（2026-09-18 用户反馈人物漂移）。
         # 但接口把两份**都算进参考数**（实测 5 张双送 = 10 个 → 400），会超上限时只送实测有效的那份
-        alias = getattr(self.catalog, "image_ref_alias", "") or ""
+        model_alias = getattr(spec, "image_alias", None) if spec else None
+        alias = (
+            model_alias if model_alias is not None
+            else (getattr(self.catalog, "image_ref_alias", "") or "")
+        )
         alias_fits = not limit or 2 * len(pics) + n_vid + n_aud <= limit
         if alias and alias not in refs and pics and alias_fits:
             refs[alias] = list(pics)
+        # 带参考素材时模型要的额外字段（magi-2：omni_reference_task_type=reference，
+        # 不然 1–2 张人物参考图会被当成首帧 / 尾帧）；以及每次都带的字段（generate_audio）
+        if spec is not None:
+            if pics or n_vid or n_aud:
+                refs.update(getattr(spec, "ref_params", None) or {})
+            refs.update(getattr(spec, "extra_params", None) or {})
         result = await self._generate(
             MediaKind.VIDEO,
             prompt,
@@ -994,6 +1037,13 @@ class MediaFunctions:
 
         spec = self.catalog.get(kind, chosen)
         clamp_note = ""
+        if params.get("duration") is not None and kind is MediaKind.VIDEO:
+            # 时长一律整数秒（magi-2 小数直接 HTTP 400；别的模型也按整数计费）
+            params["duration"] = max(1, round(float(params["duration"])))
+            low = getattr(spec, "min_duration", None) if spec else None
+            if low and params["duration"] < low:
+                clamp_note = f"{chosen} 单段最短 {low}s，这段从 {params['duration']}s 抬到了 {low}s"
+                params["duration"] = low
         if spec and spec.max_duration and params.get("duration"):
             want = int(params["duration"])
             if want > spec.max_duration:

@@ -115,7 +115,42 @@ video:
     balanced: veo3.1-fast
     fast: veo3.1-lite
 
+  # 优先用的视频模型（2026-11-28 用户定）：短剧 / 抖音 / 广告三条产线（以及不限定产线）没人锁过
+  # 模型时默认锁成它；要换照旧先问人。设计 / 电商仍按配方档位选
+  preferred: magi-2
+  preferred_lines: [drama, douyin, ad]
+
   models:
+    # Sand AI MAGI-2（2026-11-24 发布，APIMart 已上架，2026-11-28 对照官方文档接入）
+    # https://docs.apimart.ai/en/api-reference/videos/magi-2/generation.md
+    #   · 只出 1080p（25fps），传别的分辨率 HTTP 400 —— 目录只列一档，媒体层按它送
+    #   · 时长 4–30 秒整数（小数 / 越界 400）；默认 5
+    #   · 文 / 图 / 参考生视频共用一个 id，按输入决定模式：参考图必须带
+    #     omni_reference_task_type=reference，否则 1–2 张图会被当成首帧 / 尾帧
+    #   · 参考上限：图 10 / 视频 5（各 2–30s）/ 音频 5（各 2–30s）
+    #   · generate_audio 默认开：对白、音效、音乐原生生成；对白写进引号并点明谁说
+    #   · 计费按秒 $0.08/s（≈ ¥0.58/s），1080p 不分档；方向没定先出 5 秒试
+    - id: magi-2
+      tier: quality
+      cost: 4
+      strengths: 原生出声（对白/音效/音乐）、单段最长 30 秒、长镜头连贯，短剧 / 口播 / 广告首选
+      min_duration: 4
+      max_duration: 30
+      default_duration: 5
+      resolutions: ["1080p"]
+      aspect_ratios: ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
+      max_refs: 20
+      max_ref_images: 10
+      max_ref_videos: 5
+      max_ref_audios: 5
+      image_field: image_urls
+      image_alias: ""
+      ref_params:
+        omni_reference_task_type: reference
+      extra_params:
+        generate_audio: true
+      price_per_second: 0.58
+
     - id: veo3.1-quality
       tier: quality
       cost: 5
@@ -378,7 +413,7 @@ audio:
 # 资产生图与分镜生视频用哪个模型。改这里就能换，不用动代码。
 drama:
   image_model: gpt-image-2      # 角色主形象 / 服装 / 场景 / 道具
-  video_model: seedance-2.0     # 分镜片段
+  video_model: magi-2           # 分镜片段（2026-11-28 由 seedance-2.0 换成 magi-2；要换回改这一行）
   # 人物参考图的真实感校验（2026-09-18）：生成后让视觉模型看一眼有没有毛孔/斑点/硬光，
   # 不合格用更狠的提示词重生成一次。每张多一次文本调用 + 可能的一次生图费。
   # 实测 7 张主形象提示词里写了毛孔雀斑，出来还是磨皮脸 —— 光靠提示词不够，得校验。
@@ -439,7 +474,7 @@ drama:
   # 参考图链接约 24h 失效（见 ref_url_ttl_hours）：过期后渲染前会提示先 drama_refresh_refs
   voice_anchor: "true"          # 关掉写 "false"（仍会锁音色卡文字，只是不传参考视频）
   ref_url_ttl_hours: "20"       # 生成结果的链接多久后视为过期（APIMart 文档：24h）；"0" = 不过期
-  max_video_refs: "3"           # 一段最多带几个参考视频（前序片段 + 音色锚点），seedance 2.0 上限 3
+  max_video_refs: "3"           # 一段最多带几个参考视频（前序片段 + 音色锚点）；seedance 2.0 上限 3，magi-2 上限 5
   # 版式是**硬约束不是创作**，由服务端定死：
   #   角色主形象 3:4、服装/场景/道具 16:9、视频 720p（画幅按项目 /ratio，默认 9:16）
   #
