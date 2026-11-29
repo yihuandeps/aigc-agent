@@ -306,11 +306,24 @@ SHOTS_SEEDANCE_RULES = """【表演与台词节拍（Seedance 案例库实测规
   情绪转折可以绑一次光线变化（冷蓝外景 → 暖色内景、金色时刻 → 蓝调时刻）。"""
 
 
+# 2026-11-28：视频模型换成 magi-2（原生出声，对白 / 音效 / 音乐一起生成）。官方建议：
+# 对白放引号里并点明谁说、音效与环境声明确写出来、长描述比短描述稳。seedance 同样原生出声，
+# 这几条对它也不坏，所以不按模型分支。
+SHOTS_SOUND_RULES = """【声音（视频模型原生出声，写清楚才出得对）】
+· 台词一律放在引号里，前面点明是谁说的（角色 ID），画外音写明「画外音」。
+· 每段描述末尾单起一行「声音：」，按出现顺序写环境声、动作音效、音乐（没有音乐就写"无配乐"），
+  例：声音：雨打铁皮棚、电瓶车刹车声、远处狗叫；无配乐。
+· 不要写"背景音乐渲染气氛"这种空话，写具体是什么声音、在哪一拍出现。"""
+
+
 def shots_system(
     opts: DramaOptions, realism: bool = True, level: str = "", fmt: Any = None
 ) -> str:
     rules = "\n\n" + prompt_rules(level) if realism else ""
-    base = SHOTS_SYSTEM + "\n\n" + SHOTS_WARDROBE_RULE + "\n\n" + SHOTS_SEEDANCE_RULES + rules
+    base = (
+        SHOTS_SYSTEM + "\n\n" + SHOTS_WARDROBE_RULE + "\n\n" + SHOTS_SEEDANCE_RULES
+        + "\n\n" + SHOTS_SOUND_RULES + rules
+    )
     if fmt is not None:
         base += "\n\n" + shots_rules(fmt)  # 单段 10–15s、一集 ≈240s、开场段 hook:true
     lang = opts.lang_term

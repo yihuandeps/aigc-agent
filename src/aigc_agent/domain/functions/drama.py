@@ -543,7 +543,8 @@ class DramaFunctions:
                 "（跨集沿用，防止声音漂移；锚点见 drama_voice_anchors）。"
                 "无引入依赖的镜头**并发**生成，带引入的按依赖排队。"
                 "画幅按项目设置（用户用 /ratio 选，默认竖屏 9:16），只这一次不同就传 aspect_ratio；"
-                "720p。**很慢很贵**，建议先用 limit 跑一两段看方向。"
+                "分辨率按视频模型（magi-2 只出 1080p、按秒计费）。"
+                "**很慢很贵**，建议先用 limit 跑一两段看方向。"
             ),
             parameters={
                 "type": "object",
@@ -1628,6 +1629,21 @@ class DramaFunctions:
             return 0
         return int(getattr(spec, "max_duration", 0) or 0)
 
+    @property
+    def video_res(self) -> str:
+        """渲镜头用的分辨率：模型只有一档就用那档（magi-2 只出 1080p，报价也要按它算），
+        否则 720p（2026-11-28：之前写死 720p，换成 magi-2 后报价会少算）。"""
+        get = getattr(self.catalog, "get", None)
+        if callable(get):
+            try:
+                spec = get(MediaKind.VIDEO, self.video_model)
+            except Exception:  # noqa: BLE001
+                spec = None
+            listed = list(getattr(spec, "resolutions", None) or [])
+            if len(listed) == 1:
+                return str(listed[0])
+        return "720p"
+
     async def _probe_urls(self, urls: list[str]) -> dict[str, str]:
         """参考图链接现在还能不能访问：url → 失败原因（"" = 可访问）。
 
@@ -2576,12 +2592,14 @@ class DramaFunctions:
             return ToolResult(ok=False, error=f"没有能定音的角色：{why}", meta={"charged": False})
 
         regen = self._worst_video_regen()
-        each = self._price(MediaKind.VIDEO, self.video_model, {"duration": 5, "resolution": "720p"})
+        each = self._price(
+            MediaKind.VIDEO, self.video_model, {"duration": 5, "resolution": self.video_res}
+        )
         n = len(jobs)
         bp, deny = await self._quote(
             "drama_voice_casting", f"定音 {n} 段", "video",
             f"定音：给 {n} 个主角各渲一段 5 秒的独白（{'、'.join(ch.name for ch, _, _ in jobs)}），"
-            f"模型 {self.video_model} · 720p",
+            f"模型 {self.video_model} · {self.video_res}",
             (n * (1 + regen), 5.0 * n * (1 + regen),
              each * n * (1 + regen) if each is not None else None),
             each * n if each is not None else None,
@@ -2609,7 +2627,7 @@ class DramaFunctions:
                 ),
                 "model": self.video_model,
                 "aspect_ratio": ratio,
-                "resolution": "720p",
+                "resolution": self.video_res,
                 "duration": 5,
                 "image": [url],
                 "summary": f"定音·{ch.name}",
@@ -4927,7 +4945,7 @@ class DramaFunctions:
             n_new, total_s = len(todo), sum(secs)
             prices = [
                 self._price(
-                    MediaKind.VIDEO, self.video_model, {"duration": x, "resolution": "720p"}
+                    MediaKind.VIDEO, self.video_model, {"duration": x, "resolution": self.video_res}
                 )
                 for x in secs
             ]
@@ -4966,7 +4984,7 @@ class DramaFunctions:
                 "video",
                 f"{where}要新渲 {n_new} 段视频"
                 + (f"（另有 {len(shots) - n_new} 段复用上次的）" if len(shots) > n_new else "")
-                + f"，共约 {total_s:.0f} 秒，模型 {self.video_model} · 720p · {ratio}"
+                + f"，共约 {total_s:.0f} 秒，模型 {self.video_model} · {self.video_res} · {ratio}"
                 + repay_note
                 + short_note
                 + (
@@ -5067,7 +5085,7 @@ class DramaFunctions:
                     ),
                     "model": self.video_model,
                     "aspect_ratio": ratio,
-                    "resolution": "720p",
+                    "resolution": self.video_res,
                     "duration": s.seconds or FALLBACK_SECONDS,
                     "summary": f"{s.scene_index} {s.video_name}",
                     "local_name": clip_name(s.scene_index, s.video_name, seq_of[id(s)]),
@@ -6258,7 +6276,8 @@ def _coverage_note(lib: Any, images: dict[str, Any]) -> str:
 #   角色主形象   3:4   720P  banana2
 #   角色分集形象 16:9  720P  banana2  + 必须带主形象作参考图
 #   场景 / 道具  16:9  720P  banana2
-#   分镜视频     9:16  720p  seedance-2.0  + 引用资产图 + 可选前序视频
+#   分镜视频     9:16  模型唯一分辨率或 720p  media_models.yaml drama.video_model（现为 magi-2）
+#                + 引用资产图 + 可选前序视频
 
 # 配置没给时的兜底。正常走 media_models.yaml 的 drama 段。
 IMAGE_MODEL = "gpt-image-2"

@@ -42,6 +42,24 @@ class MediaModel(BaseModel):
     # 没传时长时按几秒估（视频）
     default_duration: int | None = None
 
+    # ---- 模型级请求约束（2026-11-28，magi-2 起）：没填 = 沿用全局行为 ----
+    # 最短时长（秒）。短于它的请求在提交前抬到它（magi-2：4–30 秒整数，短了 HTTP 400）
+    min_duration: int | None = None
+    # 分类上限：参考图 / 参考视频 / 参考音频各自最多几个（magi-2：10 / 5 / 5），
+    # 和 max_refs（总数）同时生效
+    max_ref_images: int | None = None
+    max_ref_videos: int | None = None
+    max_ref_audios: int | None = None
+    # 参考图走哪个字段、要不要再按别名送一份：覆盖全局 ref_fields。magi-2 只认 image_urls，
+    # 再送一份 image 会被当成别的东西
+    image_field: str | None = None
+    image_alias: str | None = None
+    # 带参考图时额外加的字段。magi-2 必须 omni_reference_task_type=reference，否则 1–2 张图
+    # 会被当成首帧 / 尾帧，人物参考就丢了
+    ref_params: dict[str, Any] = Field(default_factory=dict)
+    # 每次请求都带的字段（如 magi-2 的 generate_audio: true —— 对白和音效原生出声）
+    extra_params: dict[str, Any] = Field(default_factory=dict)
+
     def brief(self) -> str:
         """进上下文的形态，约 20 token。模型照着这个自己挑。"""
         extra = f"，最长 {self.max_duration}s" if self.max_duration else ""
@@ -124,6 +142,10 @@ class MediaCatalog(BaseModel):
     image_ref_alias: str = "image_urls"  # 参考图再按这个名字送一份；空 = 不送
     video_ref_field: str = "video_urls"
     audio_ref_field: str = "audio_urls"
+    # 优先用的视频模型与它生效的产线（2026-11-28 用户定：magi-2 用于短剧 / 抖音 / 广告）。
+    # 没人锁过模型时，这些产线（以及不限定产线）默认锁成它；别的产线仍按配方档位选
+    video_preferred: str = ""
+    video_preferred_lines: list[str] = Field(default_factory=list)
 
     @property
     def speech_provider(self) -> str:
@@ -359,6 +381,10 @@ class MediaCatalog(BaseModel):
             ),
             video_ref_field=str((raw.get("ref_fields") or {}).get("video") or "video_urls"),
             audio_ref_field=str((raw.get("ref_fields") or {}).get("audio") or "audio_urls"),
+            video_preferred=str((raw.get("video") or {}).get("preferred") or ""),
+            video_preferred_lines=[
+                str(x) for x in ((raw.get("video") or {}).get("preferred_lines") or [])
+            ],
             polling=Polling.model_validate(raw.get("polling") or {}),
             concurrency=Concurrency.model_validate(raw.get("concurrency") or {}),
         )

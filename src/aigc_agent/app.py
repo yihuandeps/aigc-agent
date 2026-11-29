@@ -77,7 +77,7 @@ from .harness.model.budget import CostGuard
 from .harness.model.config import ModelsConfig
 from .harness.model.gateway import ModelGateway
 from .harness.model.ledger import CostLedger
-from .harness.model.media import ApiMartProvider, MediaGateway
+from .harness.model.media import ApiMartProvider, MediaGateway, MediaKind
 from .harness.model.task_ledger import MediaTaskLedger
 from .harness.permission.gate import Asker, PermissionGate
 from .harness.tools.builtin import builtin
@@ -512,6 +512,15 @@ class Agent:
         """没人定过锁时的默认：短剧 / 不限定用短剧配置里指定的模型（media_models.yaml drama）；
         抖音 / 广告 / 设计不锁，交给配方的档位选 —— 之前默认锁对所有产线生效，新开广告文件夹，
         product-ad 的 quality 档被锁成 seedance-2.0，海报也跟着用 gpt-image-2。"""
+        # 优先视频模型（2026-11-28 用户定 magi-2）：它列出的产线 + 不限定产线默认锁它
+        preferred = str(getattr(self.catalog, "video_preferred", "") or "")
+        lines = list(getattr(self.catalog, "video_preferred_lines", None) or [])
+        if (
+            kind == "video" and preferred
+            and (not self.content_line or self.content_line in lines)
+            and self.catalog.get(MediaKind.VIDEO, preferred) is not None
+        ):
+            return preferred
         if self.content_line and self.content_line != "drama":
             return ""
         return str((getattr(self.catalog, "drama", None) or {}).get(f"{kind}_model") or "")
